@@ -54,12 +54,131 @@
       </section>
     </main>
 
+    <!-- 1. 검색/도서 클릭 시 뜨는 선택 팝업 -->
+    <div id="bookActionModal" class="modal-overlay">
+      <div class="modal-content book-action-modal">
+        <img id="actionBookCover" class="action-book-cover" src="" alt="" />
+        <h3 id="actionBookTitle">책 제목</h3>
+        <p id="actionBookAuthor">저자 정보</p>
+        <p class="modal-instruction">어떤 작업을 할까요?</p>
+
+        <div class="modal-options">
+          <button type="button" id="openDetailBtn" class="modal-option-btn">
+            📘 상세정보 보기
+          </button>
+          <button type="button" id="openAddLibraryBtn" class="modal-option-btn">
+            📚 내 서재에 추가
+          </button>
+        </div>
+
+        <button type="button" id="closeActionModalBtn" class="modal-close-btn">
+          닫기
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 도서 상세정보 팝업 모달 -->
+    <div id="bookDetailModal" class="modal-overlay">
+      <div class="modal-content book-detail-modal">
+        <div class="detail-modal-header">
+          <img id="detailBookCover" class="detail-cover-img" src="" alt="" />
+          <div class="detail-basic-info">
+            <h3 id="detailBookTitle">도서명</h3>
+            <p id="detailBookSubtitle" class="detail-subtitle"></p>
+            <p id="detailBookAuthor" class="detail-meta-line"></p>
+            <p id="detailBookPub" class="detail-meta-line"></p>
+            <p id="detailBookPrice" class="detail-meta-line"></p>
+            <div class="detail-header-actions">
+              <button type="button" id="detailAddLibraryBtn" class="write-btn">
+                + 내 서재에 추가
+              </button>
+              <a
+                id="detailYes24Link"
+                class="detail-external-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YES24에서 보기 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="detailLoadingState" class="placeholder-text">
+          상세 정보를 불러오는 중입니다...
+        </div>
+
+        <div id="detailSections" class="detail-sections" style="display: none">
+          <section class="detail-section">
+            <h4>작가 정보</h4>
+            <p id="detailAuthorInfo" class="detail-text"></p>
+          </section>
+
+          <section class="detail-section">
+            <h4>책 소개 / 줄거리</h4>
+            <p id="detailSummaryText" class="detail-text"></p>
+          </section>
+
+          <section class="detail-section">
+            <h4>목차</h4>
+            <pre id="detailTocText" class="detail-toc-text"></pre>
+          </section>
+        </div>
+
+        <button type="button" id="closeDetailModalBtn" class="modal-close-btn">
+          닫기
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 내 서재 상태 선택 팝업 (위시 / 읽는 중 / 읽은 책) -->
+    <div id="libraryModal" class="modal-overlay">
+      <div class="modal-content">
+        <h3 id="modalBookTitle">책 제목</h3>
+        <p id="modalBookAuthor">저자 정보</p>
+        <p class="modal-instruction">어느 서재에 추가할까요?</p>
+        <div class="modal-options">
+          <button
+            type="button"
+            class="modal-option-btn"
+            onclick="selectLibraryStatus('wish')"
+          >
+            🌱 읽고 싶은 책 (위시)
+          </button>
+          <button
+            type="button"
+            class="modal-option-btn"
+            onclick="selectLibraryStatus('reading')"
+          >
+            📖 읽는 중인 책
+          </button>
+          <button
+            type="button"
+            class="modal-option-btn"
+            onclick="selectLibraryStatus('completed')"
+          >
+            ✅ 다 읽은 책
+          </button>
+        </div>
+        <button
+          type="button"
+          id="closeModalBtn"
+          class="modal-close-btn"
+          onclick="closeModal()"
+        >
+          취소
+        </button>
+      </div>
+    </div>
+
     <!-- 푸터 영역 -->
     <footer class="footer-container">
       <p>개발자 이메일: example@email.com</p>
     </footer>
 
     <!-- JS 파일 연결 -->
+    <script src="session.js"></script>
     <script src="main.js"></script>
   </body>
 </html>

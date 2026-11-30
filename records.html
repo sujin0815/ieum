@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Book Library - Records</title>
-    <!-- 공통 CSS 파일 연동 -->
+    <title>結 - Records</title>
     <link rel="stylesheet" href="main.css" />
   </head>
   <body>
     <!-- 상단 헤더 영역 -->
     <header class="header-container">
       <div class="logo-area">
-        <h1>結</h1>
+        <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
         <div class="profile-icon"></div>
       </div>
     </header>
 
-    <!-- 내비게이션 바 (Records 활성화) -->
+    <!-- 내비게이션 바 -->
     <nav class="nav-container">
       <a href="home.html" class="nav-item">Home</a>
       <a href="explore.html" class="nav-item">Explore</a>
@@ -27,53 +26,183 @@
       <a href="Profile.html" class="nav-item">Profile</a>
     </nav>
 
-    <!-- 메인 콘텐츠 영역 -->
-    <main class="main-container records-layout">
-      <!-- 상단 컨트롤 영역 (기록 작성 버튼 및 검색) -->
-      <div class="records-top-bar">
-        <button type="button" class="write-btn">+ 기록 작성</button>
-        <div class="search-input-wrapper">
+    <!-- 메인 독서 기록 영역 -->
+    <main class="records-main">
+      <section class="records-container">
+        <!-- 기록 작성 버튼 -->
+        <div class="records-action-row">
+          <button type="button" class="records-write-btn" id="recordWriteBtn">
+            + 기록 작성
+          </button>
+        </div>
+
+        <!-- 검색 입력 영역 -->
+        <div class="records-search-box">
           <input
             type="text"
-            id="records-search"
-            name="records-search"
+            id="recordSearchInput"
+            class="records-search-input"
             placeholder="검색"
           />
-          <button type="submit" class="search-btn">🔍</button>
+          <button
+            type="button"
+            id="recordSearchBtn"
+            class="records-search-btn"
+            aria-label="기록 검색"
+          >
+            🔍
+          </button>
         </div>
-      </div>
 
-      <!-- 필터 탭 영역 -->
-      <div class="records-filter-tabs">
-        <button type="button" class="tab-btn active">전체</button>
-        <button type="button" class="tab-btn">독서 일지</button>
-        <button type="button" class="tab-btn">인상깊은 문장</button>
-        <button type="button" class="tab-btn">독후감</button>
-      </div>
+        <!-- 유형 필터 탭 -->
+        <div
+          class="records-filter-group"
+          role="tablist"
+          aria-label="기록 유형 필터"
+        >
+          <button
+            type="button"
+            class="records-filter-chip is-active"
+            data-type="all"
+          >
+            전체
+          </button>
+          <button
+            type="button"
+            class="records-filter-chip"
+            data-type="독서 일지"
+          >
+            독서 일지
+          </button>
+          <button
+            type="button"
+            class="records-filter-chip"
+            data-type="인상깊은 문장"
+          >
+            인상깊은 문장
+          </button>
+          <button type="button" class="records-filter-chip" data-type="독후감">
+            독후감
+          </button>
+        </div>
 
-      <!-- 기록 카드 리스트 영역 -->
-      <div class="records-list-wrapper">
-        <div class="record-card">
-          <div class="record-book-img">책</div>
-          <div class="record-info">
-            <h3 class="record-title">도서명 - 저자</h3>
-            <p class="record-date-type">날짜 | 독후감</p>
-          </div>
-        </div>
-        <!-- 추가 기록 카드 예시 -->
-        <div class="record-card">
-          <div class="record-book-img">책</div>
-          <div class="record-info">
-            <h3 class="record-title">도서명 - 저자</h3>
-            <p class="record-date-type">날짜 | 독서 일지</p>
-          </div>
-        </div>
-      </div>
+        <!-- 독서 기록 리스트 -->
+        <div class="records-list" id="recordsList"></div>
+      </section>
     </main>
+
+    <!-- 기록 작성/수정 모달 -->
+    <div class="records-modal-backdrop is-hidden" id="recordModalBackdrop">
+      <div
+        class="records-modal-card records-form-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recordModalTitle"
+      >
+        <div class="records-modal-header">
+          <h3 class="records-modal-title" id="recordModalTitle">
+            독서 기록 작성
+          </h3>
+          <button
+            type="button"
+            class="records-modal-close"
+            id="recordModalClose"
+          >
+            ✕
+          </button>
+        </div>
+        <form class="records-modal-form" id="recordModalForm">
+          <label class="records-form-label">
+            책 선택 (내 서재 기준)
+            <select class="records-form-select" id="recordBookSelect"></select>
+          </label>
+
+          <div class="records-fields-header">
+            <span class="records-form-label-text">기록 항목</span>
+            <button
+              type="button"
+              class="records-add-field-btn"
+              id="addRecordFieldBtn"
+            >
+              + 항목 추가
+            </button>
+          </div>
+
+          <div class="records-fields-list" id="recordFieldsList"></div>
+
+          <div class="records-modal-actions">
+            <button
+              type="button"
+              class="records-btn-cancel"
+              id="recordModalCancel"
+            >
+              취소
+            </button>
+            <button type="submit" class="records-btn-submit">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 기록 상세 보기 모달 -->
+    <div class="records-modal-backdrop is-hidden" id="recordDetailBackdrop">
+      <div
+        class="records-modal-card records-detail-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailBookTitle"
+      >
+        <div class="records-modal-header">
+          <div class="records-detail-header-info">
+            <span class="records-detail-type-badge" id="detailRecordType"
+              >독서 일지</span
+            >
+            <span class="records-detail-date" id="detailRecordDate"
+              >2026.11.30</span
+            >
+          </div>
+          <button
+            type="button"
+            class="records-modal-close"
+            id="detailModalClose"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="records-detail-body">
+          <h3 class="records-detail-title" id="detailBookTitle">
+            도서명 - 저자
+          </h3>
+          <div class="records-detail-content" id="detailRecordContent"></div>
+        </div>
+
+        <div class="records-modal-actions records-detail-actions">
+          <button type="button" class="records-btn-delete" id="detailDeleteBtn">
+            삭제
+          </button>
+          <div class="records-detail-right-actions">
+            <button
+              type="button"
+              class="records-btn-cancel"
+              id="detailCloseBtn"
+            >
+              닫기
+            </button>
+            <button type="button" class="records-btn-submit" id="detailEditBtn">
+              수정
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 푸터 영역 -->
     <footer class="footer-container">
       <p>개발자 이메일: example@email.com</p>
     </footer>
+
+    <script src="session.js"></script>
+    <script src="records.js"></script>
   </body>
 </html>

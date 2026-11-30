@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Book Library - My Library</title>
-    <!-- 공통 CSS 파일 연동 -->
+    <title>結 - My Library</title>
     <link rel="stylesheet" href="main.css" />
   </head>
   <body>
     <!-- 상단 헤더 영역 -->
     <header class="header-container">
       <div class="logo-area">
-        <h1>結</h1>
+        <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
         <div class="profile-icon"></div>
       </div>
     </header>
 
-    <!-- 내비게이션 바 (My Library 활성화) -->
+    <!-- 내비게이션 바 -->
     <nav class="nav-container">
       <a href="home.html" class="nav-item">Home</a>
       <a href="explore.html" class="nav-item">Explore</a>
@@ -29,43 +28,214 @@
 
     <!-- 메인 콘텐츠 영역 -->
     <main class="main-container library-layout">
-      <!-- 왼쪽: 나의 서재 카테고리 박스 -->
+      <!-- 왼쪽: 나의 서재 요약 사이드바 -->
       <aside class="library-sidebar">
         <div class="sidebar-header">
-          <h3>나의 서재</h3>
-          <span class="toggle-btn">-</span>
+          <h3 class="sidebar-title">나의 서재</h3>
+          <button
+            type="button"
+            class="sidebar-toggle-btn"
+            id="sidebarToggleBtn"
+            aria-label="사이드바 접기/펼치기"
+          >
+            -
+          </button>
         </div>
-        <ul class="sidebar-menu">
-          <li>전체 도서: 0권</li>
-          <li>완독: 0권</li>
-          <li>읽는 중: 0권</li>
+        <ul class="sidebar-menu" id="sidebarMenu">
+          <li class="sidebar-stat-item" id="statTotal">전체 도서: 0권</li>
+          <li class="sidebar-stat-item" id="statCompleted">완독: 0권</li>
+          <li class="sidebar-stat-item" id="statReading">읽는 중: 0권</li>
+          <li class="sidebar-stat-item" id="statWish">위시: 0권</li>
         </ul>
       </aside>
 
-      <!-- 오른쪽: 검색 및 분류 영역 -->
+      <!-- 오른쪽: 검색, 분류, 책장 영역 -->
       <section class="library-content">
         <div class="library-top-bar">
-          <!-- 검색 바 -->
-          <div class="search-input-wrapper">
+          <div class="search-input-wrapper library-search-box">
             <input
               type="text"
-              id="library-search"
-              name="library-search"
-              placeholder="검색"
+              id="librarySearchInput"
+              class="library-search-input"
+              placeholder="내 서재 도서 검색 (제목, 저자)"
             />
-            <button type="submit" class="search-btn">🔍</button>
+            <button type="button" class="search-btn" id="librarySearchBtn">
+              🔍
+            </button>
           </div>
-          <!-- 분류 버튼 -->
-          <div class="filter-dropdown">
-            <button type="button" class="filter-btn">※ 분류</button>
+
+          <button type="button" class="filter-btn" id="categoryFilterBtn">
+            ※ 분류
+          </button>
+        </div>
+
+        <!-- 메모장처럼 최소화/복원 가능한 분류 패널 -->
+        <div
+          class="category-memo-panel is-hidden"
+          id="categoryMemoPanel"
+          aria-label="분류 메모장"
+        >
+          <div class="memo-title-bar">
+            <span class="memo-title">분류 메모</span>
+            <div class="memo-controls">
+              <button
+                type="button"
+                class="memo-ctrl-btn"
+                id="minimizeMemoBtn"
+                title="최소화"
+              >
+                —
+              </button>
+              <button
+                type="button"
+                class="memo-ctrl-btn"
+                id="closeMemoBtn"
+                title="닫기"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="memo-body" id="categoryMemoBody">
+            <div class="category-chip-list">
+              <button
+                type="button"
+                class="category-chip is-selected"
+                data-category="all"
+              >
+                전체
+              </button>
+              <button type="button" class="category-chip" data-category="wish">
+                위시
+              </button>
+              <button
+                type="button"
+                class="category-chip"
+                data-category="reading"
+              >
+                읽는 중
+              </button>
+              <button
+                type="button"
+                class="category-chip"
+                data-category="completed"
+              >
+                읽은 책
+              </button>
+            </div>
+            <p class="current-filter-caption" id="currentFilterCaption">
+              현재 선택: 전체
+            </p>
           </div>
         </div>
+
+        <!-- 책장(선반) 렌더링 영역 -->
+        <div class="bookshelf-board" id="bookshelfBoard"></div>
       </section>
     </main>
+
+    <!-- 내 서재 도서 상태 변경 모달 -->
+    <div class="library-modal-backdrop is-hidden" id="libraryBookModalBackdrop">
+      <div
+        class="library-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="libraryModalBookTitle"
+      >
+        <div class="library-modal-header">
+          <h3 class="library-modal-title" id="libraryModalBookTitle">
+            도서 상태 변경
+          </h3>
+          <button
+            type="button"
+            class="library-modal-close"
+            id="libraryModalClose"
+            aria-label="닫기"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form class="library-modal-form" id="libraryBookModalForm">
+          <div class="library-modal-book-summary">
+            <img
+              id="libraryModalBookCover"
+              class="library-modal-book-cover"
+              src=""
+              alt="도서 표지"
+              onerror="this.style.display = 'none'"
+            />
+            <div class="library-modal-book-meta">
+              <p class="library-modal-book-name" id="libraryModalBookName">
+                도서명
+              </p>
+              <p class="library-modal-book-author" id="libraryModalBookAuthor">
+                저자
+              </p>
+            </div>
+          </div>
+
+          <div class="library-modal-field">
+            <span class="library-modal-label">읽기 상태</span>
+            <div class="library-status-option-group" id="libraryStatusOptions">
+              <button
+                type="button"
+                class="library-status-option-btn"
+                data-status="wish"
+              >
+                위시
+              </button>
+              <button
+                type="button"
+                class="library-status-option-btn"
+                data-status="reading"
+              >
+                읽는 중
+              </button>
+              <button
+                type="button"
+                class="library-status-option-btn"
+                data-status="completed"
+              >
+                읽은 책
+              </button>
+            </div>
+          </div>
+
+          <!-- '읽는 중'일 때만 표시되는 읽기 시작한 날짜 입력 영역 -->
+          <div class="library-modal-field is-hidden" id="readingStartDateGroup">
+            <label for="readingStartDateInput" class="library-modal-label">
+              읽기 시작한 날
+            </label>
+            <input
+              type="date"
+              id="readingStartDateInput"
+              class="library-date-input"
+            />
+            <span class="library-modal-hint" id="readingStartDateHint"></span>
+          </div>
+
+          <div class="library-modal-actions">
+            <button
+              type="button"
+              class="library-btn-cancel"
+              id="libraryModalCancel"
+            >
+              취소
+            </button>
+            <button type="submit" class="library-btn-save">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- 푸터 영역 -->
     <footer class="footer-container">
       <p>개발자 이메일: example@email.com</p>
     </footer>
+
+    <script src="session.js"></script>
+    <script src="library.js"></script>
   </body>
 </html>

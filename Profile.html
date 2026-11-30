@@ -3,22 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Book Library - Profile</title>
-    <!-- 공통 CSS 파일 연동 -->
+    <title>結 - Profile</title>
     <link rel="stylesheet" href="main.css" />
   </head>
   <body>
     <!-- 상단 헤더 영역 -->
     <header class="header-container">
       <div class="logo-area">
-        <h1>結</h1>
+        <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
-        <div class="profile-icon"></div>
+        <div class="profile-icon" id="headerProfileIcon"></div>
       </div>
     </header>
 
-    <!-- 내비게이션 바 (Profile 활성화) -->
+    <!-- 내비게이션 바 -->
     <nav class="nav-container">
       <a href="home.html" class="nav-item">Home</a>
       <a href="explore.html" class="nav-item">Explore</a>
@@ -27,36 +26,123 @@
       <a href="Profile.html" class="nav-item active">Profile</a>
     </nav>
 
-    <!-- 메인 콘텐츠 영역 -->
-    <main class="main-container profile-layout">
-      <h2>Profile</h2>
-
-      <!-- 프로필 정보 카드 -->
-      <section class="profile-card">
-        <div class="profile-large-icon"></div>
-        <div class="profile-user-info">
-          <h3 class="username">사용자 이름</h3>
-          <p class="user-email">user@example.com</p>
+    <!-- 메인 프로필 영역 -->
+    <main class="profile-main">
+      <section class="profile-container">
+        <div class="profile-page-header">
+          <h2 class="profile-page-title">Profile</h2>
+          <button
+            type="button"
+            class="profile-edit-btn"
+            id="profileEditToggleBtn"
+          >
+            프로필 수정
+          </button>
         </div>
-      </section>
 
-      <!-- 독서 통계 섹션 -->
-      <section class="section-block stats-overview-section">
-        <h3>독서 통계</h3>
-        <div class="stats-card-grid">
-          <div class="stat-box">
-            <span class="stat-label">올해 읽은 책</span>
-            <span class="stat-value">0권</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">총 독서 시간</span>
-            <span class="stat-value">0시간</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">작성한 기록</span>
-            <span class="stat-value">0개</span>
+        <!-- 사용자 기본 정보 카드 -->
+        <div class="profile-user-card" id="profileViewCard">
+          <div class="profile-avatar-circle" id="profileAvatarCircle">S</div>
+          <div class="profile-user-info">
+            <div class="profile-name-row">
+              <strong class="profile-user-name" id="profileDisplayName"
+                >sujin</strong
+              >
+              <span class="profile-user-email" id="profileDisplayEmail"
+                >a@naver.com</span
+              >
+            </div>
+            <p class="profile-user-bio" id="profileDisplayBio">
+              천천히 깊게 읽고, 문장과 여운을 기록하는 중입니다.
+            </p>
           </div>
         </div>
+
+        <!-- 프로필 수정 폼 (수정 버튼 클릭 시 표시) -->
+        <form class="profile-edit-form is-hidden" id="profileEditForm">
+          <div class="profile-form-row">
+            <label for="profileNameInput" class="profile-form-label"
+              >닉네임</label
+            >
+            <input
+              type="text"
+              id="profileNameInput"
+              class="profile-form-input"
+              maxlength="20"
+              required
+            />
+          </div>
+          <div class="profile-form-row">
+            <label for="profileBioInput" class="profile-form-label"
+              >한줄 소개</label
+            >
+            <input
+              type="text"
+              id="profileBioInput"
+              class="profile-form-input"
+              maxlength="80"
+              placeholder="나만의 독서 소개를 적어보세요."
+            />
+          </div>
+          <div class="profile-form-actions">
+            <button
+              type="button"
+              class="profile-btn-cancel"
+              id="profileCancelBtn"
+            >
+              취소
+            </button>
+            <button type="submit" class="profile-btn-save">저장</button>
+          </div>
+        </form>
+
+        <!-- 독서 통계 카드 영역 -->
+        <section class="profile-stats-section" aria-label="독서 통계">
+          <h3 class="profile-section-heading">독서 통계</h3>
+          <div class="profile-stats-grid">
+            <div class="profile-stat-card">
+              <span class="profile-stat-label">올해 읽은 책</span>
+              <strong class="profile-stat-value" id="statReadThisYear"
+                >0권</strong
+              >
+            </div>
+            <div class="profile-stat-card">
+              <span class="profile-stat-label">총 독서 시간</span>
+              <strong class="profile-stat-value" id="statTotalHours"
+                >0시간</strong
+              >
+            </div>
+            <div class="profile-stat-card">
+              <span class="profile-stat-label">작성한 기록</span>
+              <strong class="profile-stat-value" id="statRecordCount"
+                >0개</strong
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- 서재 현황 & 최근 기록 요약 -->
+        <section class="profile-summary-grid">
+          <div class="profile-summary-card">
+            <div class="profile-summary-header">
+              <h3 class="profile-section-heading">읽는 중인 책</h3>
+              <a href="MyLibrary.html" class="profile-link-more"
+                >내 서재 보기 →</a
+              >
+            </div>
+            <ul class="profile-summary-list" id="profileReadingList"></ul>
+          </div>
+
+          <div class="profile-summary-card">
+            <div class="profile-summary-header">
+              <h3 class="profile-section-heading">최근 독서 기록</h3>
+              <a href="records.html" class="profile-link-more"
+                >기록 전체 보기 →</a
+              >
+            </div>
+            <ul class="profile-summary-list" id="profileRecentRecordsList"></ul>
+          </div>
+        </section>
       </section>
     </main>
 
@@ -64,5 +150,8 @@
     <footer class="footer-container">
       <p>개발자 이메일: example@email.com</p>
     </footer>
+
+    <script src="session.js"></script>
+    <script src="profile.js"></script>
   </body>
 </html>

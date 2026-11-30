@@ -1,14 +1,37 @@
+const YES24_WORKER_BASE_URL = "https://floral-dust-1439.susan1325.workers.dev";
+const YES24_API_KEY =
+  "yk_live_24bdb88d6806626a0446442d400e30a2aa486111f6177069";
+
+let selectedBook = null; // 선택된 책 임시 저장용
+
+function buildWorkerApiUrl(endpoint, paramsObj = {}) {
+  const base = YES24_WORKER_BASE_URL.replace(/\/+$/, "");
+  const cleanEndpoint = endpoint.replace(/^\/+/, "");
+  const url = new URL(`${base}/${cleanEndpoint}`);
+
+  Object.entries(paramsObj).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  });
+
+  return url.toString();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Explore 페이지 검색 기능 실행 (기존 코드)
+  // 1. Explore 페이지 검색 기능 실행
   initExploreSearch();
 
-  // 2. Home 페이지 베스트셀러 실행
+  // 2. 상세/액션 모달 이벤트 등록
+  initBookActionAndDetailModals();
+
+  // 3. Home 페이지 베스트셀러 실행
   const bestsellerContainer = document.getElementById("bestsellerContainer");
   if (bestsellerContainer) {
     loadRealtimeBestsellers();
   }
 
-  // 3. 모달 닫기 이벤트 등록
+  // 4. 내 서재 모달 닫기 이벤트 등록
   const closeModalBtn = document.getElementById("closeModalBtn");
   if (closeModalBtn) {
     closeModalBtn.addEventListener("click", closeModal);
@@ -36,17 +59,32 @@ function initExploreSearch() {
 }
 
 async function searchYes24API(keyword) {
-  const apiKey = "yk_live_24bdb88d6806626a0446442d400e30a2aa486111f6177069"; // 본인 API Key 입력
   const resultContainer = document.getElementById("exploreResultContainer");
-  const url = `https://apis.yes24.com/v1/goods/itemList?query=${encodeURIComponent(keyword)}&pageSize=10&detail=Y`;
+  const url = buildWorkerApiUrl("itemList", {
+    query: keyword,
+    pageSize: 10,
+    detail: "Y",
+  });
 
   try {
     resultContainer.innerHTML =
       '<p class="placeholder-text">검색 중입니다...</p>';
-    const response = await fetch(url, { headers: { "X-Api-Key": apiKey } }); //
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "X-Api-Key": YES24_API_KEY,
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
     const result = await response.json();
 
-    if (result.success && result.data.items && result.data.items.length > 0) {
+    if (result.success && result.data?.items && result.data.items.length > 0) {
       displayResults(result.data.items);
     } else {
       resultContainer.innerHTML =
@@ -59,6 +97,7 @@ async function searchYes24API(keyword) {
   }
 }
 
+// 검색 결과 카드 클릭 시 선택 팝업 열기
 function displayResults(books) {
   const resultContainer = document.getElementById("exploreResultContainer");
   resultContainer.innerHTML = "";
@@ -70,13 +109,18 @@ function displayResults(books) {
     const card = document.createElement("div");
     card.className = "book-card";
     card.innerHTML = `
-      <img class="book-cover-img" src="${book.cover}" alt="${book.title}" />
+      <img class="book-cover-img" src="${book.cover || ""}" alt="${book.title}" />
       <div class="book-info">
         <h3 class="book-title">${book.title}</h3>
-        <p class="book-author">저자: ${book.author} | 출판사: ${book.publisher}</p>
-        <p class="book-price">판매가: ${book.salePrice.toLocaleString()}원</p>
+        <p class="book-author">저자: ${book.author || "정보 없음"} | 출판사: ${book.publisher || "정보 없음"}</p>
+        <p class="book-price">판매가: ${Number(book.salePrice || 0).toLocaleString()}원</p>
       </div>
     `;
+
+    card.addEventListener("click", () => {
+      openBookActionModal(book);
+    });
+
     listWrapper.appendChild(card);
   });
 
@@ -86,25 +130,29 @@ function displayResults(books) {
 // ----------------------------------------------------
 // Home 실시간 베스트셀러 API 조회
 // ----------------------------------------------------
-let selectedBook = null; // 선택된 책 임시 저장용
-
 async function loadRealtimeBestsellers() {
-  const apiKey = "yk_live_24bdb88d6806626a0446442d400e30a2aa486111f6177069"; // 본인 API Key 입력
   const container = document.getElementById("bestsellerContainer");
-
-  // categoryId=001: 종합 국내도서 카테고리 기본값
-  const url = `https://apis.yes24.com/v1/category/bestsellerRealtime?categoryId=001&detail=N`; //
+  const url = buildWorkerApiUrl("bestsellerRealtime", {
+    categoryId: "001",
+    detail: "N",
+  });
 
   try {
     const response = await fetch(url, {
       method: "GET",
-      headers: { "X-Api-Key": apiKey }, //
+      headers: {
+        "X-Api-Key": YES24_API_KEY,
+        Accept: "application/json, text/plain, */*",
+      },
     });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
     const result = await response.json();
 
-    if (result.success && result.data.items && result.data.items.length > 0) {
-      // 상위 5개 책만 가져와서 출력
+    if (result.success && result.data?.items && result.data.items.length > 0) {
       const topBooks = result.data.items.slice(0, 5);
       displayBestsellers(topBooks);
     } else {
@@ -137,7 +185,6 @@ function displayBestsellers(books) {
       </div>
     `;
 
-    // 마우스 오버 후 "+ 내 서재에 추가" 버튼 클릭 시 모달 팝업 열기
     const addBtn = card.querySelector(".add-library-btn");
     addBtn.addEventListener("click", () => {
       openLibraryModal(book);
@@ -158,7 +205,6 @@ function openLibraryModal(book) {
   const modal = document.getElementById("libraryModal");
   modal.classList.add("active");
 
-  // 서재 상태 선택 버튼들에 이벤트 바인딩
   const optionBtns = document.querySelectorAll(".modal-option-btn");
   optionBtns.forEach((btn) => {
     btn.onclick = () => {
@@ -175,13 +221,10 @@ function closeModal() {
   selectedBook = null;
 }
 
-// 선택한 책을 내 서재에 저장 (localStorage 활용)
 function saveToMyLibrary(book, status) {
   let myLibrary = JSON.parse(localStorage.getItem("myLibrary")) || [];
 
-  // 이미 추가된 책인지 확인
   const isAlreadyAdded = myLibrary.some((item) => item.itemId === book.itemId);
-
   if (isAlreadyAdded) {
     alert("이미 내 서재에 등록된 책입니다!");
     return;
@@ -192,8 +235,8 @@ function saveToMyLibrary(book, status) {
     title: book.title,
     author: book.author,
     cover: book.cover,
-    sideCover: book.sideCover || "", // 👈 YES24 JSON의 data.items[].sideCover 저장
-    status: status, // 'wish', 'reading', 'completed'
+    sideCover: book.sideCover || "",
+    status: status,
     addedAt: new Date().toLocaleDateString(),
   };
 
@@ -209,55 +252,9 @@ function saveToMyLibrary(book, status) {
   alert(`'${book.title}'이(가) 내 서재 [${statusName}]에 추가되었습니다!`);
 }
 
-const YES24_API_KEY =
-  "yk_live_24bdb88d6806626a0446442d400e30a2aa486111f6177069";
-
-document.addEventListener("DOMContentLoaded", () => {
-  initExploreSearch();
-  initBookActionAndDetailModals();
-
-  const bestsellerContainer = document.getElementById("bestsellerContainer");
-  if (bestsellerContainer) {
-    loadRealtimeBestsellers();
-  }
-
-  const closeModalBtn = document.getElementById("closeModalBtn");
-  if (closeModalBtn) {
-    closeModalBtn.addEventListener("click", closeModal);
-  }
-});
-
-// 검색 결과 카드 클릭 시 선택 팝업 열기
-function displayResults(books) {
-  const resultContainer = document.getElementById("exploreResultContainer");
-  resultContainer.innerHTML = "";
-
-  const listWrapper = document.createElement("div");
-  listWrapper.className = "results-wrapper";
-
-  books.forEach((book) => {
-    const card = document.createElement("div");
-    card.className = "book-card";
-    card.innerHTML = `
-      <img class="book-cover-img" src="${book.cover || ""}" alt="${book.title}" />
-      <div class="book-info">
-        <h3 class="book-title">${book.title}</h3>
-        <p class="book-author">저자: ${book.author || "정보 없음"} | 출판사: ${book.publisher || "정보 없음"}</p>
-        <p class="book-price">판매가: ${Number(book.salePrice || 0).toLocaleString()}원</p>
-      </div>
-    `;
-
-    card.addEventListener("click", () => {
-      openBookActionModal(book);
-    });
-
-    listWrapper.appendChild(card);
-  });
-
-  resultContainer.appendChild(listWrapper);
-}
-
-// 1단계 선택 팝업 (상세정보 / 내 서재에 추가)
+// ----------------------------------------------------
+// 1단계 선택 팝업 & 2단계 상세정보 모달
+// ----------------------------------------------------
 function initBookActionAndDetailModals() {
   const actionModal = document.getElementById("bookActionModal");
   const closeActionBtn = document.getElementById("closeActionModalBtn");
@@ -331,7 +328,6 @@ function openBookActionModal(book) {
   actionModal.classList.add("active");
 }
 
-// 2단계 상세정보 모달 조회 및 렌더링 (itemDetail API)
 async function openBookDetailModal(book) {
   selectedBook = book;
   const detailModal = document.getElementById("bookDetailModal");
@@ -380,13 +376,18 @@ async function openBookDetailModal(book) {
   }
 
   try {
-    const url = `https://apis.yes24.com/v1/goods/itemDetail?searchType=${encodeURIComponent(
+    const url = buildWorkerApiUrl("itemDetail", {
       searchType,
-    )}&query=${encodeURIComponent(queryValue)}&detail=Y`;
+      query: queryValue,
+      detail: "Y",
+    });
 
     const response = await fetch(url, {
       method: "GET",
-      headers: { "X-Api-Key": YES24_API_KEY },
+      headers: {
+        "X-Api-Key": YES24_API_KEY,
+        Accept: "application/json, text/plain, */*",
+      },
     });
 
     if (!response.ok) {
@@ -401,7 +402,6 @@ async function openBookDetailModal(book) {
       throw new Error("상세 항목 없음");
     }
 
-    // 책 정보 업데이트 (sideCover 포함)
     selectedBook = {
       ...book,
       ...item,
@@ -439,7 +439,6 @@ async function openBookDetailModal(book) {
         item.link || `https://www.yes24.com/product/goods/${item.itemId}`;
     }
 
-    // 작가 정보 (itemDetail 응답에 별도 작가 바이오 필드가 없을 때 기본/시리즈 정보로 정리)
     const authorLines = [`저자명: ${item.author || "정보 없음"}`];
     if (Array.isArray(item.series) && item.series.length > 0) {
       authorLines.push(
@@ -455,7 +454,6 @@ async function openBookDetailModal(book) {
     document.getElementById("detailAuthorInfo").textContent =
       authorLines.join("\n");
 
-    // 줄거리 / 책 소개
     const content = item.contentDetail || {};
     const summaryText =
       content.bookSummary ||
@@ -463,7 +461,6 @@ async function openBookDetailModal(book) {
       "등록된 줄거리 또는 책 소개 정보가 없습니다.";
     document.getElementById("detailSummaryText").textContent = summaryText;
 
-    // 목차
     const tocText = content.tableOfContents || "등록된 목차 정보가 없습니다.";
     document.getElementById("detailTocText").textContent = tocText;
 
@@ -473,7 +470,7 @@ async function openBookDetailModal(book) {
     console.error("상세 정보 조회 오류:", error);
     if (loadingEl) {
       loadingEl.innerHTML =
-        "상세 정보를 불러오지 못했습니다. (브라우저 직접 호출 시 CORS 제한이나 네트워크 상태를 확인해 주세요.)";
+        "상세 정보를 불러오지 못했습니다. 네트워크 상태나 워커 연결을 확인해 주세요.";
     }
   }
 }

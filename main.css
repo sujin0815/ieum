@@ -2662,3 +2662,102 @@ main,
 .home-stat-metric-item {
   gap: 6px;
 }
+
+/* ==========================================
+   상단 흰색 위주 그라데이션 + 푸터 자연스러운 색감 연결
+   ========================================== */
+body {
+  background-color: #f1f2ef;
+  background-image:
+    radial-gradient(
+      circle at 50% 86%,
+      rgba(182, 197, 174, 0.16) 0%,
+      rgba(182, 197, 174, 0) 50%
+    ),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 58%, #f6f7f4 84%, #f1f2ef 100%);
+  background-attachment: fixed;
+}
+
+.footer-container {
+  flex-shrink: 0;
+  margin-top: auto;
+  background-color: #f1f2ef;
+  border-top: 1px solid rgba(47, 62, 70, 0.12);
+  color: #616e7c;
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+
+/* ==========================================
+   상단 헤더 & 내비게이션 세련미 보완
+   ========================================== */
+.header-container {
+  background: linear-gradient(180deg, #b8c7b0 0%, #aebea6 100%);
+  padding: 14px 32px;
+  box-shadow: none;
+}
+
+.logo-area h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #26332a;
+}
+
+.profile-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(145deg, #f5f8f3 0%, #dce5d8 100%);
+  border: 1.5px solid rgba(47, 62, 70, 0.22);
+  box-shadow: 0 2px 6px rgba(47, 62, 70, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2f3e46;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.profile-icon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(47, 62, 70, 0.14);
+}
+
+.nav-container {
+  background-color: rgba(182, 197, 174, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 8px 20px;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1px solid rgba(47, 62, 70, 0.1);
+  box-shadow: 0 3px 12px rgba(47, 62, 70, 0.04);
+}
+
+.nav-item {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #2f3e46;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    font-weight 0.18s ease;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.35);
+  color: #1f2b24;
+}
+
+.nav-item.active {
+  background-color: rgba(255, 255, 255, 0.78);
+  color: #1f2b24;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(47, 62, 70, 0.08);
+}

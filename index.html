@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>結 - 천천히 깊게 읽고 기록하는 공간</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family:
+          "Paperozi",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: #2f3e46;
+      }
+
+      .intro-stage {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        background: linear-gradient(
+          125deg,
+          #eef3ec 0%,
+          #dce6d7 32%,
+          #f8faf7 62%,
+          #c9d8c2 100%
+        );
+        background-size: 240% 240%;
+        animation:
+          gradientFlow 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+          stageFadeOut 0.65s ease 2.75s forwards;
+      }
+
+      /* 자막 뒤로 은은하게 스쳐 지나가는 광택 그라데이션 */
+      .intro-shimmer {
+        position: absolute;
+        inset: -20%;
+        background: linear-gradient(
+          105deg,
+          transparent 35%,
+          rgba(255, 255, 255, 0.55) 48%,
+          rgba(182, 197, 174, 0.32) 55%,
+          transparent 68%
+        );
+        transform: translateX(-75%) skewX(-12deg);
+        animation: shimmerSweep 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s
+          forwards;
+        pointer-events: none;
+      }
+
+      .intro-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        max-width: 680px;
+      }
+
+      .intro-brand {
+        display: inline-block;
+        font-size: clamp(2.6rem, 6vw, 4.2rem);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #2f3e46;
+        margin-bottom: 18px;
+        opacity: 0;
+        transform: translateY(22px);
+        filter: blur(6px);
+        animation: captionSlideIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s
+          forwards;
+      }
+
+      .intro-caption-wrap {
+        overflow: hidden;
+        padding: 4px 8px;
+      }
+
+      .intro-caption {
+        font-size: clamp(1.15rem, 2.6vw, 1.85rem);
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: -0.02em;
+        background: linear-gradient(
+          90deg,
+          #2f3e46 0%,
+          #4b6352 45%,
+          #738d72 75%,
+          #2f3e46 100%
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        opacity: 0;
+        transform: translateY(34px);
+        filter: blur(8px);
+        animation:
+          captionSlideIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards,
+          textGradientShift 2.2s ease 0.55s forwards;
+      }
+
+      .intro-subcaption {
+        margin-top: 14px;
+        font-size: clamp(0.85rem, 1.5vw, 1rem);
+        font-weight: 400;
+        color: #52635a;
+        letter-spacing: 0.04em;
+        opacity: 0;
+        transform: translateY(16px);
+        animation: captionSlideIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.85s
+          forwards;
+      }
+
+      .skip-btn {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 10;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(47, 62, 70, 0.2);
+        background-color: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(6px);
+        color: #2f3e46;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          transform 0.15s ease;
+      }
+
+      .skip-btn:hover {
+        background-color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      @keyframes gradientFlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        100% {
+          background-position: 100% 50%;
+        }
+      }
+
+      @keyframes shimmerSweep {
+        0% {
+          transform: translateX(-75%) skewX(-12deg);
+          opacity: 0;
+        }
+        25% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(85%) skewX(-12deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes captionSlideIn {
+        0% {
+          opacity: 0;
+          transform: translateY(28px);
+          filter: blur(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes textGradientShift {
+        0% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      @keyframes stageFadeOut {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.02);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .intro-stage,
+        .intro-shimmer,
+        .intro-brand,
+        .intro-caption,
+        .intro-subcaption {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="intro-stage" id="introStage">
+      <div class="intro-shimmer" aria-hidden="true"></div>
+      <div class="intro-content">
+        <span class="intro-brand">結</span>
+        <div class="intro-caption-wrap">
+          <p class="intro-caption">
+            스쳐 지나가는 문장들을 모아, 나만의 기록으로
+          </p>
+        </div>
+        <p class="intro-subcaption">홈으로 이동하고 있습니다...</p>
+      </div>
+    </main>
+
+    <button type="button" class="skip-btn" id="skipIntroBtn">
+      바로 이동 →
+    </button>
+
+    <script>
+      (function () {
+        const TARGET_URL = "home.html";
+        const REDIRECT_DELAY_MS = 3350;
+        let navigated = false;
+
+        function goHome() {
+          if (navigated) return;
+          navigated = true;
+          window.location.replace(TARGET_URL);
+        }
+
+        const timer = window.setTimeout(goHome, REDIRECT_DELAY_MS);
+        const skipBtn = document.getElementById("skipIntroBtn");
+
+        if (skipBtn) {
+          skipBtn.addEventListener("click", () => {
+            window.clearTimeout(timer);
+            goHome();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

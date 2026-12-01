@@ -384,3 +384,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   refreshAll();
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const logoutBtn = document.getElementById("profileLogoutBtn");
+  if (!logoutBtn) return;
+
+  logoutBtn.addEventListener("click", () => {
+    if (typeof logoutUser === "function") {
+      logoutUser("login.html");
+    } else {
+      localStorage.removeItem("currentUser");
+      window.location.href = "login.html";
+    }
+  });
+});

@@ -121,6 +121,70 @@
           </div>
         </section>
 
+        <!-- 이번 달 독서 목표 카드 -->
+        <section class="profile-goal-section" aria-label="이번 달 독서 목표">
+          <div class="profile-goal-header">
+            <div>
+              <h3 class="profile-section-heading">이번 달 독서 목표</h3>
+              <p class="profile-goal-month" id="monthlyGoalMonthLabel">
+                2026년 12월 목표
+              </p>
+            </div>
+            <button
+              type="button"
+              class="profile-edit-btn"
+              id="monthlyGoalEditBtn"
+            >
+              목표 설정
+            </button>
+          </div>
+
+          <!-- 목표 달성률 표시 영역 -->
+          <div class="profile-goal-summary">
+            <div class="profile-goal-numbers">
+              <strong class="profile-goal-rate" id="monthlyGoalRate">0%</strong>
+              <span class="profile-goal-count" id="monthlyGoalCountText"
+                >0 / 0권 완독</span
+              >
+            </div>
+            <div class="profile-goal-progress-track" aria-hidden="true">
+              <div
+                class="profile-goal-progress-bar"
+                id="monthlyGoalProgressBar"
+              ></div>
+            </div>
+            <p class="profile-goal-notice" id="monthlyGoalNotice"></p>
+          </div>
+
+          <!-- 목표 권수 설정 폼 -->
+          <form class="profile-goal-form is-hidden" id="monthlyGoalForm">
+            <label for="monthlyGoalInput" class="profile-form-label">
+              한 달 목표 권수
+            </label>
+            <div class="profile-goal-input-group">
+              <input
+                type="number"
+                id="monthlyGoalInput"
+                class="profile-form-input profile-goal-number-input"
+                min="1"
+                max="100"
+                step="1"
+                placeholder="예: 3"
+                required
+              />
+              <span class="profile-goal-unit">권</span>
+              <button type="submit" class="profile-btn-save">저장</button>
+              <button
+                type="button"
+                class="profile-btn-cancel"
+                id="monthlyGoalCancelBtn"
+              >
+                취소
+              </button>
+            </div>
+          </form>
+        </section>
+
         <!-- 서재 현황 & 최근 기록 요약 -->
         <section class="profile-summary-grid">
           <div class="profile-summary-card">

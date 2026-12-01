@@ -19,6 +19,17 @@ document.addEventListener("DOMContentLoaded", () => {
     "profileRecentRecordsList",
   );
 
+  // 이번 달 독서 목표 요소
+  const goalMonthLabelEl = document.getElementById("monthlyGoalMonthLabel");
+  const goalEditBtn = document.getElementById("monthlyGoalEditBtn");
+  const goalRateEl = document.getElementById("monthlyGoalRate");
+  const goalCountTextEl = document.getElementById("monthlyGoalCountText");
+  const goalProgressBarEl = document.getElementById("monthlyGoalProgressBar");
+  const goalNoticeEl = document.getElementById("monthlyGoalNotice");
+  const goalForm = document.getElementById("monthlyGoalForm");
+  const goalInput = document.getElementById("monthlyGoalInput");
+  const goalCancelBtn = document.getElementById("monthlyGoalCancelBtn");
+
   const DEFAULT_PROFILE = {
     name: "sujin",
     email: "a@naver.com",
@@ -77,6 +88,118 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.error("myRecords 로드 오류:", err);
       return [];
+    }
+  }
+
+  // 월간 목표 유틸리티 (YYYY-MM 기준 매월 1일 새 달 초기화)
+  function getCurrentMonthKey(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    return `${year}-${month}`;
+  }
+
+  function getGoalStorageKey() {
+    const user = getCurrentUserSafe();
+    return user?.email ? `結MonthlyGoal_${user.email}` : "結MonthlyGoal_guest";
+  }
+
+  function loadMonthlyGoalState() {
+    const currentKey = getCurrentMonthKey();
+    const storageKey = getGoalStorageKey();
+    let saved = null;
+
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey));
+    } catch (err) {
+      console.error("월간 목표 로드 오류:", err);
+    }
+
+    if (!saved || saved.monthKey !== currentKey) {
+      const resetState = {
+        monthKey: currentKey,
+        targetBooks: 0,
+        wasResetThisMonth: Boolean(
+          saved && saved.monthKey && saved.monthKey !== currentKey,
+        ),
+      };
+      localStorage.setItem(storageKey, JSON.stringify(resetState));
+      return resetState;
+    }
+
+    return {
+      monthKey: currentKey,
+      targetBooks: Number(saved.targetBooks) || 0,
+      wasResetThisMonth: Boolean(saved.wasResetThisMonth),
+    };
+  }
+
+  function saveMonthlyGoalState(targetBooks, wasResetThisMonth = false) {
+    const state = {
+      monthKey: getCurrentMonthKey(),
+      targetBooks: Math.max(0, parseInt(targetBooks, 10) || 0),
+      wasResetThisMonth,
+    };
+    localStorage.setItem(getGoalStorageKey(), JSON.stringify(state));
+    return state;
+  }
+
+  function normalizeMonthKey(rawDate) {
+    if (!rawDate) return "";
+    const cleaned = String(rawDate).trim().replace(/\./g, "-");
+    const parsed = new Date(cleaned);
+    if (!Number.isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+    return cleaned.slice(0, 7);
+  }
+
+  function renderMonthlyGoal(books = getLibraryBooks()) {
+    const now = new Date();
+    const currentMonthKey = getCurrentMonthKey(now);
+    const goalState = loadMonthlyGoalState();
+
+    const completedThisMonth = books.filter(
+      (b) =>
+        b.status === "completed" &&
+        normalizeMonthKey(b.completedAt) === currentMonthKey,
+    ).length;
+
+    if (goalMonthLabelEl) {
+      goalMonthLabelEl.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 목표`;
+    }
+
+    const target = goalState.targetBooks;
+    const rate =
+      target > 0
+        ? Math.min(100, Math.round((completedThisMonth / target) * 100))
+        : 0;
+
+    if (goalRateEl) {
+      goalRateEl.textContent = `${rate}%`;
+    }
+    if (goalCountTextEl) {
+      goalCountTextEl.textContent =
+        target > 0
+          ? `${completedThisMonth} / ${target}권 완독`
+          : `${completedThisMonth}권 완독 · 목표 미설정`;
+    }
+    if (goalProgressBarEl) {
+      goalProgressBarEl.style.width = `${rate}%`;
+    }
+    if (goalNoticeEl) {
+      if (target === 0 && goalState.wasResetThisMonth) {
+        goalNoticeEl.textContent =
+          "새 달이 되어 목표가 초기화되었습니다. 이번 달 목표 권수를 설정해 보세요.";
+      } else if (target === 0) {
+        goalNoticeEl.textContent =
+          "'목표 설정' 버튼을 눌러 이번 달 읽을 권수를 정해보세요.";
+      } else if (completedThisMonth >= target) {
+        goalNoticeEl.textContent = "이번 달 독서 목표를 달성했어요!";
+      } else {
+        goalNoticeEl.textContent = `목표까지 ${target - completedThisMonth}권 남았습니다.`;
+      }
     }
   }
 
@@ -180,6 +303,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     }
+
+    // 통계/서재 갱신 시 이번 달 목표 달성률도 함께 갱신
+    renderMonthlyGoal(books);
   }
 
   function openEditForm() {
@@ -223,11 +349,39 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (goalEditBtn && goalForm && goalInput) {
+    goalEditBtn.addEventListener("click", () => {
+      const currentState = loadMonthlyGoalState();
+      goalInput.value =
+        currentState.targetBooks > 0 ? currentState.targetBooks : "";
+      goalForm.classList.remove("is-hidden");
+      goalInput.focus();
+    });
+  }
+
+  if (goalCancelBtn && goalForm) {
+    goalCancelBtn.addEventListener("click", () => {
+      goalForm.classList.add("is-hidden");
+    });
+  }
+
+  if (goalForm && goalInput) {
+    goalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = parseInt(goalInput.value, 10);
+      if (!value || value < 1) return;
+      saveMonthlyGoalState(value, false);
+      goalForm.classList.add("is-hidden");
+      renderMonthlyGoal();
+    });
+  }
+
   window.addEventListener("storage", (e) => {
     if (
       e.key === "myLibrary" ||
       e.key === "myRecords" ||
-      e.key === "結Profile"
+      e.key === "結Profile" ||
+      e.key?.startsWith("結MonthlyGoal_")
     ) {
       renderProfileInfo();
       renderStatsAndSummaries();

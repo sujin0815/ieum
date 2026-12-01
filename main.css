@@ -2111,3 +2111,91 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.profile-goal-section {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 14px;
+  background-color: #f7f9f6;
+  border: 1px solid rgba(47, 62, 70, 0.12);
+}
+
+.profile-goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-goal-month {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #52606d;
+}
+
+.profile-goal-summary {
+  margin-top: 16px;
+}
+
+.profile-goal-numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.profile-goal-rate {
+  font-size: 1.5rem;
+  color: #2f3e46;
+}
+
+.profile-goal-count {
+  font-size: 0.9rem;
+  color: #52606d;
+}
+
+.profile-goal-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #dde5d8;
+  overflow: hidden;
+}
+
+.profile-goal-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #7c9873;
+  transition: width 0.25s ease;
+}
+
+.profile-goal-notice {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: #4a5568;
+}
+
+.profile-goal-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(47, 62, 70, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-goal-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-goal-number-input {
+  width: 96px;
+}
+
+.profile-goal-unit {
+  font-size: 0.9rem;
+  color: #2f3e46;
+}

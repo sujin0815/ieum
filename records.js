@@ -68,6 +68,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveRecords(records) {
     localStorage.setItem("myRecords", JSON.stringify(records));
     window.dispatchEvent(new Event("結DataUpdated"));
+    if (typeof saveUserDataToSupabase === "function") {
+      saveUserDataToSupabase({ records });
+    }
   }
 
   function formatToday() {

@@ -108,6 +108,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveAllStoredBooks(books) {
     localStorage.setItem("myLibrary", JSON.stringify(books));
     window.dispatchEvent(new Event("結DataUpdated"));
+    if (typeof saveUserDataToSupabase === "function") {
+      saveUserDataToSupabase({ books });
+    }
   }
 
   function getSavedBooks() {

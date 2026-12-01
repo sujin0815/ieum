@@ -109,6 +109,13 @@
 
     localStorage.setItem("myRecords", JSON.stringify(updatedRecords));
 
+    if (typeof saveUserDataToSupabase === "function") {
+      saveUserDataToSupabase({
+        books: updatedLibrary,
+        records: updatedRecords,
+      });
+    }
+
     // 3. 같은 페이지 내 리스너에 즉시 알림
     window.dispatchEvent(
       new CustomEvent("結DataUpdated", {

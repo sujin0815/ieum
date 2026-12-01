@@ -14,8 +14,25 @@ function isLoggedIn() {
   return Boolean(getCurrentUser());
 }
 
-function logoutUser(redirectTo = "login.html") {
-  localStorage.removeItem(AUTH_STORAGE_KEY);
+function clearLocalAccountData() {
+  const keysToRemove = ["currentUser", "myLibrary", "myRecords", "結Profile"];
+
+  for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith("結MonthlyGoal_")) {
+      keysToRemove.push(key);
+    }
+  }
+
+  new Set(keysToRemove).forEach((key) => {
+    localStorage.removeItem(key);
+  });
+
+  window.dispatchEvent(new Event("結DataUpdated"));
+}
+
+function logoutUser(redirectTo = "home.html") {
+  clearLocalAccountData();
   window.location.href = redirectTo;
 }
 
@@ -66,7 +83,24 @@ function canUseSupabaseDb() {
   );
 }
 
-// 현재 계정 데이터(프로필, 서재, 기록, 월간 목표)를 Supabase에서 불러와 localStorage에 반영
+function applyUserToDom() {
+  const user = getCurrentUser();
+  const usernameEl = document.querySelector(".username");
+  const userEmailEl = document.querySelector(".user-email");
+
+  if (user) {
+    if (usernameEl) {
+      usernameEl.textContent = user.nickname || user.name || "독서가";
+    }
+    if (userEmailEl) {
+      userEmailEl.textContent = user.email || "";
+    }
+  } else if (usernameEl && userEmailEl) {
+    usernameEl.textContent = "로그인이 필요합니다";
+    userEmailEl.textContent = "프로필 아이콘을 눌러 로그인해 보세요.";
+  }
+}
+
 async function syncUserDataFromSupabase() {
   if (!canUseSupabaseDb()) return false;
   const user = getCurrentUser();
@@ -159,11 +193,13 @@ async function syncUserDataFromSupabase() {
             monthKey: g.month_key,
             targetBooks: Number(g.target_books) || 0,
             wasReset: Boolean(g.was_reset),
+            wasResetThisMonth: Boolean(g.was_reset),
           }),
         );
       });
     }
 
+    applyUserToDom();
     window.dispatchEvent(new Event("結DataUpdated"));
     return true;
   } catch (err) {
@@ -172,7 +208,6 @@ async function syncUserDataFromSupabase() {
   }
 }
 
-// 현재 localStorage의 서재/기록/목표/프로필을 Supabase에 저장
 async function saveUserDataToSupabase({
   profile = null,
   books = null,
@@ -268,7 +303,7 @@ async function saveUserDataToSupabase({
             user_id: user.id,
             month_key: goal.monthKey,
             target_books: Number(goal.targetBooks) || 0,
-            was_reset: Boolean(goal.wasReset),
+            was_reset: Boolean(goal.wasReset ?? goal.wasResetThisMonth),
             updated_at: new Date().toISOString(),
           }),
         },
@@ -282,22 +317,11 @@ async function saveUserDataToSupabase({
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   initProfileIconLink();
+  applyUserToDom();
 
-  const user = getCurrentUser();
-  const usernameEl = document.querySelector(".username");
-  const userEmailEl = document.querySelector(".user-email");
-
-  if (user) {
-    if (usernameEl) {
-      usernameEl.textContent = user.nickname || user.name || "독서가";
-    }
-    if (userEmailEl) {
-      userEmailEl.textContent = user.email || "";
-    }
-  } else if (usernameEl && userEmailEl) {
-    usernameEl.textContent = "로그인이 필요합니다";
-    userEmailEl.textContent = "프로필 아이콘을 눌러 로그인해 보세요.";
+  if (isLoggedIn() && canUseSupabaseDb()) {
+    await syncUserDataFromSupabase();
   }
 });

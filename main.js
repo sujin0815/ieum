@@ -243,6 +243,10 @@ function saveToMyLibrary(book, status) {
   myLibrary.push(newBook);
   localStorage.setItem("myLibrary", JSON.stringify(myLibrary));
 
+  if (typeof saveUserDataToSupabase === "function") {
+    saveUserDataToSupabase({ books: myLibrary });
+  }
+
   const statusName =
     status === "wish"
       ? "읽고 싶은 책"

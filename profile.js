@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const goalInput = document.getElementById("monthlyGoalInput");
   const goalCancelBtn = document.getElementById("monthlyGoalCancelBtn");
 
+  const logoutBtn = document.getElementById("profileLogoutBtn");
+
   const DEFAULT_PROFILE = {
     name: "sujin",
     email: "a@naver.com",
@@ -41,6 +43,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadProfileData() {
     const user = getCurrentUserSafe();
+
+    // 로그아웃된 상태(currentUser 없음)면 기본값 sujin을 띄우지 않음
+    if (!user) {
+      return {
+        name: "로그인이 필요합니다",
+        email: "",
+        bio: "프로필 아이콘을 눌러 로그인해 보세요.",
+        isGuest: true,
+      };
+    }
+
     let customProfile = {};
     try {
       customProfile = JSON.parse(localStorage.getItem("結Profile")) || {};
@@ -49,21 +62,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return {
-      name:
-        customProfile.name ||
-        user?.name ||
-        user?.nickname ||
-        DEFAULT_PROFILE.name,
-      email: user?.email || customProfile.email || DEFAULT_PROFILE.email,
+      name: customProfile.name || user.nickname || user.name || "독서가",
+      email: user.email || customProfile.email || "",
       bio:
         typeof customProfile.bio === "string"
           ? customProfile.bio
-          : DEFAULT_PROFILE.bio,
+          : "천천히 깊게 읽고, 문장과 여운을 기록하는 중입니다.",
+      isGuest: false,
     };
   }
 
-  function saveProfileData(nextProfile) {
+  async function saveProfileData(nextProfile) {
     localStorage.setItem("結Profile", JSON.stringify(nextProfile));
+    window.dispatchEvent(new Event("結DataUpdated"));
+    if (typeof saveUserDataToSupabase === "function") {
+      await saveUserDataToSupabase({ profile: nextProfile });
+    }
   }
 
   function getLibraryBooks() {
@@ -123,6 +137,9 @@ document.addEventListener("DOMContentLoaded", () => {
         wasResetThisMonth: Boolean(
           saved && saved.monthKey && saved.monthKey !== currentKey,
         ),
+        wasReset: Boolean(
+          saved && saved.monthKey && saved.monthKey !== currentKey,
+        ),
       };
       localStorage.setItem(storageKey, JSON.stringify(resetState));
       return resetState;
@@ -132,16 +149,22 @@ document.addEventListener("DOMContentLoaded", () => {
       monthKey: currentKey,
       targetBooks: Number(saved.targetBooks) || 0,
       wasResetThisMonth: Boolean(saved.wasResetThisMonth),
+      wasReset: Boolean(saved.wasReset ?? saved.wasResetThisMonth),
     };
   }
 
-  function saveMonthlyGoalState(targetBooks, wasResetThisMonth = false) {
+  async function saveMonthlyGoalState(targetBooks, wasResetThisMonth = false) {
     const state = {
       monthKey: getCurrentMonthKey(),
       targetBooks: Math.max(0, parseInt(targetBooks, 10) || 0),
       wasResetThisMonth,
+      wasReset: wasResetThisMonth,
     };
     localStorage.setItem(getGoalStorageKey(), JSON.stringify(state));
+    window.dispatchEvent(new Event("結DataUpdated"));
+    if (typeof saveUserDataToSupabase === "function") {
+      await saveUserDataToSupabase({ goal: state });
+    }
     return state;
   }
 
@@ -206,11 +229,18 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderProfileInfo() {
     const profile = loadProfileData();
     if (nameEl) nameEl.textContent = profile.name;
-    if (emailEl) emailEl.textContent = profile.email;
-    if (bioEl) bioEl.textContent = profile.bio || "한줄 소개가 아직 없습니다.";
+    if (emailEl) {
+      emailEl.textContent = profile.email;
+      emailEl.style.display = profile.email ? "" : "none";
+    }
+    if (bioEl) bioEl.textContent = profile.bio;
     if (avatarEl) {
-      const initial = (profile.name || "S").trim().charAt(0).toUpperCase();
-      avatarEl.textContent = initial || "S";
+      avatarEl.textContent = profile.isGuest
+        ? "?"
+        : (profile.name || "S").trim().charAt(0).toUpperCase();
+    }
+    if (editToggleBtn) {
+      editToggleBtn.style.display = profile.isGuest ? "none" : "";
     }
   }
 
@@ -321,15 +351,16 @@ document.addEventListener("DOMContentLoaded", () => {
   if (cancelBtn) cancelBtn.addEventListener("click", closeEditForm);
 
   if (editForm) {
-    editForm.addEventListener("submit", (e) => {
+    editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const current = loadProfileData();
       const updated = {
         ...current,
         name: nameInput.value.trim() || DEFAULT_PROFILE.name,
         bio: bioInput.value.trim(),
+        isGuest: false,
       };
-      saveProfileData(updated);
+      await saveProfileData(updated);
       renderProfileInfo();
       closeEditForm();
     });
@@ -352,13 +383,62 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (goalForm && goalInput) {
-    goalForm.addEventListener("submit", (e) => {
+    goalForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const value = parseInt(goalInput.value, 10);
       if (!value || value < 1) return;
-      saveMonthlyGoalState(value, false);
+      await saveMonthlyGoalState(value, false);
       goalForm.classList.add("is-hidden");
       renderMonthlyGoal();
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      logoutBtn.textContent = "저장 중...";
+
+      try {
+        if (typeof saveUserDataToSupabase === "function") {
+          const user = getCurrentUserSafe();
+          const profile = user ? loadProfileData() : null;
+          const books = getLibraryBooks();
+          const records = getSavedRecords();
+          const goal = loadMonthlyGoalState();
+
+          await saveUserDataToSupabase({
+            profile: profile && !profile.isGuest ? profile : null,
+            books,
+            records,
+            goal: {
+              monthKey: goal.monthKey,
+              targetBooks: goal.targetBooks,
+              wasReset: Boolean(goal.wasResetThisMonth),
+            },
+          });
+        }
+      } catch (err) {
+        console.error("로그아웃 전 DB 저장 오류:", err);
+      } finally {
+        if (typeof logoutUser === "function") {
+          logoutUser("home.html");
+        } else {
+          const keysToRemove = [
+            "currentUser",
+            "myLibrary",
+            "myRecords",
+            "結Profile",
+          ];
+          for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith("結MonthlyGoal_")) {
+              keysToRemove.push(key);
+            }
+          }
+          new Set(keysToRemove).forEach((key) => localStorage.removeItem(key));
+          window.location.href = "home.html";
+        }
+      }
     });
   }
 
@@ -383,17 +463,4 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("結DataUpdated", refreshAll);
 
   refreshAll();
-});
-document.addEventListener("DOMContentLoaded", () => {
-  const logoutBtn = document.getElementById("profileLogoutBtn");
-  if (!logoutBtn) return;
-
-  logoutBtn.addEventListener("click", () => {
-    if (typeof logoutUser === "function") {
-      logoutUser("login.html");
-    } else {
-      localStorage.removeItem("currentUser");
-      window.location.href = "login.html";
-    }
-  });
 });

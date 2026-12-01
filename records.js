@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailCloseBtn = document.getElementById("detailCloseBtn");
   const detailEditBtn = document.getElementById("detailEditBtn");
   const detailDeleteBtn = document.getElementById("detailDeleteBtn");
+  const detailCompleteBtn = document.getElementById("detailCompleteBtn");
   const detailRecordType = document.getElementById("detailRecordType");
   const detailRecordDate = document.getElementById("detailRecordDate");
   const detailBookTitle = document.getElementById("detailBookTitle");
@@ -66,9 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function saveRecords(records) {
     localStorage.setItem("myRecords", JSON.stringify(records));
+    window.dispatchEvent(new Event("結DataUpdated"));
   }
 
   function formatToday() {
+    if (typeof formatTodayDotDate === "function") {
+      return formatTodayDotDate();
+    }
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -78,8 +83,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getBookKey(book) {
     return String(
-      book.id || book.isbn || `${book.title || ""}__${book.author || ""}`,
+      book.id ||
+        book.bookKey ||
+        book.isbn ||
+        `${book.title || ""}__${book.author || ""}`,
     );
+  }
+
+  function isRecordCompleted(record, completedBookKeys = new Set()) {
+    if (!record) return false;
+    if (record.status === "completed") return true;
+    const key = record.bookKey || getBookKey(record);
+    return Boolean(key && completedBookKeys.has(key));
+  }
+
+  function updateDetailCompleteButtonUI(record, completedBookKeys = new Set()) {
+    if (!detailCompleteBtn || !record) return;
+    const alreadyCompleted = isRecordCompleted(record, completedBookKeys);
+    detailCompleteBtn.disabled = alreadyCompleted;
+    detailCompleteBtn.textContent = alreadyCompleted
+      ? "완독 완료됨"
+      : "완독으로 표시";
   }
 
   function createDefaultFieldRows(initialFields = null) {
@@ -123,7 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const removeBtn = row.querySelector(".record-field-remove-btn");
     removeBtn.addEventListener("click", () => {
       if (fieldsListEl.children.length <= 1) {
-        // 최소 1개 행은 남기고 내용/항목명 초기화
         row.querySelector(".record-field-name-input").value = "";
         row.querySelector(".record-field-value-input").value = "";
         return;
@@ -208,6 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
           author: book.author || "저자 미상",
           cover: book.cover || "",
           date: book.readingStartedAt || formatToday(),
+          status: book.status || "reading",
           fields: [],
           autoSyncedFromReading: true,
         });
@@ -222,6 +246,14 @@ document.addEventListener("DOMContentLoaded", () => {
     return records;
   }
 
+  function getCompletedBookKeys(libraryBooks = getLibraryBooks()) {
+    return new Set(
+      libraryBooks
+        .filter((book) => book.status === "completed")
+        .map((book) => getBookKey(book)),
+    );
+  }
+
   function renderRecords() {
     const allRecords = syncReadingBooksToRecords();
     const libraryBooks = getLibraryBooks();
@@ -230,6 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter((book) => book.status === "reading")
         .map((book) => getBookKey(book)),
     );
+    const completedKeys = getCompletedBookKeys(libraryBooks);
 
     const user = getCurrentUserSafe();
     const keyword = searchKeyword.trim().toLowerCase();
@@ -276,9 +309,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const card = document.createElement("article");
       card.className = "record-item-card";
 
-      const isReadingBook = readingKeys.has(rec.bookKey);
+      const isCompleted = isRecordCompleted(rec, completedKeys);
+      const isReadingBook = !isCompleted && readingKeys.has(rec.bookKey);
+      const statusBadge = isCompleted
+        ? " · 완독"
+        : isReadingBook
+          ? " · 읽는 중"
+          : "";
       const titleDisplay = `${rec.title || "도서명"} - ${rec.author || "저자"}`;
-      const metaDisplay = `${rec.date || formatToday()}${isReadingBook ? " · 읽는 중" : ""}`;
+      const metaDisplay = `${rec.date || formatToday()}${statusBadge}`;
       const fields = normalizeRecordFields(rec).filter((f) => f.value);
 
       const previewHtml =
@@ -378,8 +417,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const record = records.find((r) => r.id === recordId);
     if (!record) return;
 
+    const completedKeys = getCompletedBookKeys();
+
     selectedRecordId = record.id;
-    detailRecordType.textContent = "독서 기록";
+    detailRecordType.textContent = isRecordCompleted(record, completedKeys)
+      ? "독서 기록 · 완독"
+      : "독서 기록";
     detailRecordDate.textContent = record.date || formatToday();
     detailBookTitle.textContent = `${record.title || "도서명"} - ${record.author || "저자"}`;
 
@@ -402,6 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "아직 작성된 항목 내용이 없습니다. 아래 '수정' 버튼을 눌러 원하는 항목과 내용을 입력해 보세요.";
     }
 
+    updateDetailCompleteButtonUI(record, completedKeys);
     detailBackdrop.classList.remove("is-hidden");
   }
 
@@ -448,6 +492,31 @@ document.addEventListener("DOMContentLoaded", () => {
   detailBackdrop.addEventListener("click", (e) => {
     if (e.target === detailBackdrop) closeDetailModal();
   });
+
+  // 완독으로 표시 버튼 핸들러
+  if (detailCompleteBtn) {
+    detailCompleteBtn.addEventListener("click", () => {
+      if (!selectedRecordId) return;
+      const records = getSavedRecords();
+      const target = records.find((r) => r.id === selectedRecordId);
+      if (!target) return;
+
+      if (typeof markBookAsCompleted === "function") {
+        const { completedAt } = markBookAsCompleted(target);
+        const latestRecords = getSavedRecords().map((r) =>
+          r.id === target.id ||
+          (r.bookKey && target.bookKey && r.bookKey === target.bookKey)
+            ? { ...r, status: "completed", completedAt }
+            : r,
+        );
+        localStorage.setItem("myRecords", JSON.stringify(latestRecords));
+        window.dispatchEvent(new Event("結DataUpdated"));
+      }
+
+      renderRecords();
+      openDetailModal(target.id);
+    });
+  }
 
   detailEditBtn.addEventListener("click", () => {
     if (!selectedRecordId) return;
@@ -520,6 +589,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  window.addEventListener("結DataUpdated", renderRecords);
   window.addEventListener("focus", renderRecords);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) renderRecords();

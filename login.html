@@ -7,17 +7,17 @@
     <link rel="stylesheet" href="main.css" />
   </head>
   <body>
+    <!-- 상단 헤더 -->
     <header class="header-container">
       <div class="logo-area">
         <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
-        <a href="login.html" aria-label="로그인">
-          <div class="profile-icon"></div>
-        </a>
+        <div class="profile-icon"></div>
       </div>
     </header>
 
+    <!-- 내비게이션 바 -->
     <nav class="nav-container">
       <a href="home.html" class="nav-item">Home</a>
       <a href="explore.html" class="nav-item">Explore</a>
@@ -26,51 +26,83 @@
       <a href="Profile.html" class="nav-item">Profile</a>
     </nav>
 
-    <main class="auth-main">
-      <section class="auth-card">
-        <div class="auth-header">
-          <h2>로그인</h2>
-          <p>나만의 서재와 독서 기록을 이어가 보세요.</p>
+    <!-- 로그인 / 회원가입 폼 -->
+    <main class="main-container auth-main">
+      <section class="auth-card" aria-label="로그인 및 회원가입">
+        <div class="auth-tabs" role="tablist">
+          <button
+            type="button"
+            class="auth-tab-btn is-active"
+            id="tabLoginBtn"
+            data-mode="login"
+          >
+            로그인
+          </button>
+          <button
+            type="button"
+            class="auth-tab-btn"
+            id="tabSignupBtn"
+            data-mode="signup"
+          >
+            회원가입
+          </button>
         </div>
 
-        <form id="loginForm" class="auth-form" novalidate>
-          <div class="auth-input-group">
-            <label for="loginEmail">이메일</label>
+        <h2 class="auth-title" id="authTitle">다시 만나서 반가워요</h2>
+        <p class="auth-subtitle" id="authSubtitle">
+          로그인하면 내 서재와 독서 기록이 안전하게 동기화됩니다.
+        </p>
+
+        <form class="auth-form" id="authForm">
+          <div class="auth-field is-hidden" id="nicknameFieldGroup">
+            <label for="authNicknameInput" class="auth-label">닉네임</label>
+            <input
+              type="text"
+              id="authNicknameInput"
+              class="auth-input"
+              placeholder="예: sujin"
+            />
+          </div>
+
+          <div class="auth-field">
+            <label for="authEmailInput" class="auth-label">이메일</label>
             <input
               type="email"
-              id="loginEmail"
-              name="email"
-              placeholder="reader@example.com"
+              id="authEmailInput"
+              class="auth-input"
+              placeholder="example@email.com"
               required
             />
           </div>
 
-          <div class="auth-input-group">
-            <label for="loginPassword">비밀번호</label>
+          <div class="auth-field">
+            <label for="authPasswordInput" class="auth-label">비밀번호</label>
             <input
               type="password"
-              id="loginPassword"
-              name="password"
-              placeholder="비밀번호를 입력해 주세요"
+              id="authPasswordInput"
+              class="auth-input"
+              placeholder="6자 이상 입력하세요"
+              minlength="6"
               required
             />
           </div>
 
-          <p id="loginMessage" class="auth-message" aria-live="polite"></p>
+          <p class="auth-message" id="authMessage" role="alert"></p>
 
-          <button type="submit" class="auth-submit-btn">로그인</button>
+          <button type="submit" class="auth-submit-btn" id="authSubmitBtn">
+            로그인하기
+          </button>
         </form>
-
-        <div class="auth-sub-link">
-          아직 계정이 없으신가요? <a href="signup.html">회원가입</a>
-        </div>
       </section>
     </main>
 
+    <!-- 푸터 -->
     <footer class="footer-container">
       <p>개발자 이메일: example@email.com</p>
     </footer>
 
+    <script src="config.js"></script>
+    <script src="session.js"></script>
     <script src="login.js"></script>
   </body>
 </html>

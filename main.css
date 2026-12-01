@@ -2144,3 +2144,349 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* 홈 하단 2열 대시보드 */
+.home-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 28px;
+  margin-top: 40px;
+}
+
+.home-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.home-more-link {
+  font-size: 0.85rem;
+  color: #52606d;
+  text-decoration: none;
+}
+
+.home-more-link:hover {
+  color: #2f3e46;
+  text-decoration: underline;
+}
+
+/* 왼쪽: 독서 통계 카드 */
+.home-stats-card {
+  background-color: #f3f4f2;
+  border: 1px solid rgba(47, 62, 70, 0.12);
+  border-radius: 14px;
+  padding: 20px 22px;
+  min-height: 176px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.home-goal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.home-goal-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2f3e46;
+}
+
+.home-goal-percent {
+  font-size: 1.1rem;
+  color: #5b7853;
+}
+
+.home-goal-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #dde3da;
+  overflow: hidden;
+}
+
+.home-goal-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #7c9873;
+  transition: width 0.25s ease;
+}
+
+.home-goal-sub {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: #616e7c;
+}
+
+.home-stat-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(47, 62, 70, 0.08);
+}
+
+.home-stat-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-stat-metric-label {
+  font-size: 0.8rem;
+  color: #616e7c;
+}
+
+.home-stat-metric-value {
+  font-size: 1.15rem;
+  color: #2f3e46;
+}
+
+/* 오른쪽: 지금 읽고 있는 책 + 오늘의 한 줄 문장 */
+.home-reading-row {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 14px;
+  min-height: 176px;
+}
+
+.home-current-book-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(47, 62, 70, 0.12);
+  border-radius: 14px;
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.home-current-book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(47, 62, 70, 0.08);
+}
+
+.home-current-book-cover-wrap {
+  width: 68px;
+  height: 98px;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #eef1ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-current-book-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-current-book-empty-icon {
+  font-size: 1.5rem;
+}
+
+.home-current-book-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-current-book-title {
+  font-size: 0.82rem;
+  color: #2f3e46;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-current-book-author {
+  font-size: 0.74rem;
+  color: #616e7c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-quote-card {
+  background-color: #f3f4f2;
+  border: 1px solid rgba(47, 62, 70, 0.12);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-quote-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-quote-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5b7853;
+}
+
+.home-quote-refresh-btn {
+  border: none;
+  background: transparent;
+  color: #616e7c;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.home-quote-refresh-btn:hover {
+  background-color: rgba(47, 62, 70, 0.08);
+  color: #2f3e46;
+}
+
+.home-quote-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #2f3e46;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-quote-source {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #616e7c;
+  text-align: right;
+}
+
+@media (max-width: 820px) {
+  .home-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-main {
+  min-height: calc(100vh - 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  border: 1px solid rgba(47, 62, 70, 0.14);
+  border-radius: 16px;
+  padding: 28px 24px;
+  box-shadow: 0 8px 24px rgba(47, 62, 70, 0.06);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 22px;
+  background-color: #f3f4f2;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.auth-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #52606d;
+  cursor: pointer;
+}
+
+.auth-tab-btn.is-active {
+  background-color: #ffffff;
+  color: #2f3e46;
+  box-shadow: 0 2px 6px rgba(47, 62, 70, 0.08);
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  color: #2f3e46;
+}
+
+.auth-subtitle {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  color: #616e7c;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2f3e46;
+}
+
+.auth-input {
+  padding: 11px 12px;
+  border: 1px solid rgba(47, 62, 70, 0.22);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: #2f3e46;
+}
+
+.auth-message {
+  min-height: 20px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #b83227;
+}
+
+.auth-submit-btn {
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background-color: #7c9873;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-submit-btn:hover {
+  background-color: #698361;
+}

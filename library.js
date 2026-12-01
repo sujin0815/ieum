@@ -50,11 +50,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getBookKey(book) {
     return String(
-      book.id || book.isbn || `${book.title || ""}__${book.author || ""}`,
+      book.id ||
+        book.itemId ||
+        book.isbn ||
+        `${book.title || ""}__${book.author || ""}`,
     );
   }
 
   function getTodayDotString() {
+    if (typeof formatTodayDotDate === "function") {
+      return formatTodayDotDate();
+    }
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
@@ -101,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function saveAllStoredBooks(books) {
     localStorage.setItem("myLibrary", JSON.stringify(books));
+    window.dispatchEvent(new Event("結DataUpdated"));
   }
 
   function getSavedBooks() {
@@ -229,10 +236,35 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      const currentBook = allBooks[targetIndex];
+
+      // 완독('completed')으로 저장할 때 bookCompletion.js 공통 함수로 완독일 및 기록 동기화
+      if (
+        draftStatus === "completed" &&
+        typeof markBookAsCompleted === "function"
+      ) {
+        const completedDateStr = getTodayDotString();
+        markBookAsCompleted(
+          {
+            ...currentBook,
+            completedAt: currentBook.completedAt || completedDateStr,
+          },
+          currentBook.completedAt || completedDateStr,
+        );
+        closeBookStatusModal();
+        renderBookshelf();
+        return;
+      }
+
       const updatedBook = {
-        ...allBooks[targetIndex],
+        ...currentBook,
         status: draftStatus,
       };
+
+      if (draftStatus === "completed") {
+        updatedBook.completedAt =
+          currentBook.completedAt || getTodayDotString();
+      }
 
       if (draftStatus === "reading") {
         updatedBook.readingStartedAt = formatDotDateFromInput(
@@ -515,6 +547,14 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarToggleBtn.textContent = collapsed ? "+" : "-";
     });
   }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "myLibrary" || e.key === "myRecords") {
+      renderBookshelf();
+    }
+  });
+
+  window.addEventListener("結DataUpdated", renderBookshelf);
 
   renderBookshelf();
 });

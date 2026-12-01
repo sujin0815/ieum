@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Book Library - Home</title>
+    <title>結 - Home</title>
     <link rel="stylesheet" href="main.css" />
   </head>
   <body>
     <!-- 1. 헤더 영역 -->
     <header class="header-container">
       <div class="logo-area">
-        <h1>結</h1>
+        <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
         <div class="profile-icon"></div>
@@ -39,15 +39,100 @@
       <!-- 하단 통계 및 읽는 중 영역 -->
       <div class="bottom-grid-wrapper">
         <section class="stats-section section-block">
-          <h2>독서 통계</h2>
-          <div class="stats-box"></div>
+          <div class="home-section-header">
+            <h2>독서 통계</h2>
+            <a href="Profile.html" class="home-more-link">목표 설정 →</a>
+          </div>
+          <div class="stats-box" id="homeStatsCard">
+            <div class="home-goal-box">
+              <div class="home-goal-top">
+                <span class="home-goal-label" id="homeGoalMonthLabel">
+                  이번 달 독서 목표
+                </span>
+                <strong class="home-goal-percent" id="homeGoalPercent"
+                  >0%</strong
+                >
+              </div>
+              <div class="home-goal-track" aria-hidden="true">
+                <div class="home-goal-bar" id="homeGoalBar"></div>
+              </div>
+              <p class="home-goal-sub" id="homeGoalSubText">0 / 0권 완독</p>
+            </div>
+
+            <div class="home-stat-metrics">
+              <div class="home-stat-metric-item">
+                <span class="home-stat-metric-label">올해 완독</span>
+                <strong class="home-stat-metric-value" id="homeStatCompleted">
+                  0권
+                </strong>
+              </div>
+              <div class="home-stat-metric-item">
+                <span class="home-stat-metric-label">읽는 중</span>
+                <strong class="home-stat-metric-value" id="homeStatReading">
+                  0권
+                </strong>
+              </div>
+              <div class="home-stat-metric-item">
+                <span class="home-stat-metric-label">작성한 기록</span>
+                <strong class="home-stat-metric-value" id="homeStatRecords">
+                  0개
+                </strong>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="reading-section section-block">
-          <h2>지금 읽고 있는 책</h2>
+          <div class="home-section-header">
+            <h2>지금 읽고 있는 책</h2>
+            <a href="MyLibrary.html" class="home-more-link">내 서재 →</a>
+          </div>
           <div class="reading-content-wrapper">
-            <div class="book-card small"></div>
-            <div class="today-quote-box">오늘의 한 줄 문장</div>
+            <a
+              href="MyLibrary.html"
+              class="book-card small home-current-book-card"
+              id="homeCurrentBookCard"
+            >
+              <div
+                class="home-current-book-cover-wrap"
+                id="homeCurrentBookCoverWrap"
+              >
+                <span class="home-current-book-empty-icon">📖</span>
+              </div>
+              <div class="home-current-book-info">
+                <strong
+                  class="home-current-book-title"
+                  id="homeCurrentBookTitle"
+                >
+                  읽는 중인 책 없음
+                </strong>
+                <span
+                  class="home-current-book-author"
+                  id="homeCurrentBookAuthor"
+                >
+                  서재에서 상태를 변경해 보세요
+                </span>
+              </div>
+            </a>
+
+            <div class="today-quote-box home-quote-card" id="homeQuoteCard">
+              <div class="home-quote-header">
+                <span class="home-quote-badge">오늘의 한 줄 문장</span>
+                <button
+                  type="button"
+                  class="home-quote-refresh-btn"
+                  id="homeQuoteRefreshBtn"
+                  title="다른 문장 보기"
+                >
+                  ↻
+                </button>
+              </div>
+              <blockquote class="home-quote-text" id="homeQuoteText">
+                아직 기록된 문장이 없습니다. 독서 기록에서 인상 깊은 문장을
+                남겨보세요.
+              </blockquote>
+              <p class="home-quote-source" id="homeQuoteSource"></p>
+            </div>
           </div>
         </section>
       </div>
@@ -82,6 +167,8 @@
     </footer>
 
     <script src="session.js"></script>
+    <script src="bookCompletion.js"></script>
     <script src="main.js"></script>
+    <script src="home.js"></script>
   </body>
 </html>

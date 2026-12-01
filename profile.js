@@ -19,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
     "profileRecentRecordsList",
   );
 
-  // 이번 달 독서 목표 요소
   const goalMonthLabelEl = document.getElementById("monthlyGoalMonthLabel");
   const goalEditBtn = document.getElementById("monthlyGoalEditBtn");
   const goalRateEl = document.getElementById("monthlyGoalRate");
@@ -50,7 +49,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return {
-      name: customProfile.name || user?.name || DEFAULT_PROFILE.name,
+      name:
+        customProfile.name ||
+        user?.name ||
+        user?.nickname ||
+        DEFAULT_PROFILE.name,
       email: user?.email || customProfile.email || DEFAULT_PROFILE.email,
       bio:
         typeof customProfile.bio === "string"
@@ -91,7 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 월간 목표 유틸리티 (YYYY-MM 기준 매월 1일 새 달 초기화)
   function getCurrentMonthKey(date = new Date()) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -176,9 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? Math.min(100, Math.round((completedThisMonth / target) * 100))
         : 0;
 
-    if (goalRateEl) {
-      goalRateEl.textContent = `${rate}%`;
-    }
+    if (goalRateEl) goalRateEl.textContent = `${rate}%`;
     if (goalCountTextEl) {
       goalCountTextEl.textContent =
         target > 0
@@ -219,15 +219,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const records = getSavedRecords();
     const currentYear = String(new Date().getFullYear());
 
-    // 올해 읽은 책(완독 기준)
     const completedBooks = books.filter((b) => b.status === "completed");
     const readThisYearCount = completedBooks.filter((b) => {
       const dateRef = b.completedAt || b.readingStartedAt || "";
-      if (!dateRef) return true; // 날짜 미기재 완독 도서도 올해 완독에 포함
+      if (!dateRef) return true;
       return String(dateRef).startsWith(currentYear);
     }).length;
 
-    // 내용이 채워진 실제 기록 수
     const meaningfulRecords = records.filter((rec) => {
       if (Array.isArray(rec.fields) && rec.fields.length > 0) {
         return rec.fields.some((f) => f.value && String(f.value).trim());
@@ -235,22 +233,17 @@ document.addEventListener("DOMContentLoaded", () => {
       return Boolean(rec.content && String(rec.content).trim());
     });
 
-    // 총 독서 시간 (책/기록 기반 추정치: 완독 권수 * 4h + 기록 수 * 0.5h)
     const estimatedHours = Math.round(
       completedBooks.length * 4 + meaningfulRecords.length * 0.5,
     );
 
-    if (statReadThisYearEl) {
+    if (statReadThisYearEl)
       statReadThisYearEl.textContent = `${readThisYearCount}권`;
-    }
-    if (statTotalHoursEl) {
+    if (statTotalHoursEl)
       statTotalHoursEl.textContent = `${estimatedHours}시간`;
-    }
-    if (statRecordCountEl) {
+    if (statRecordCountEl)
       statRecordCountEl.textContent = `${meaningfulRecords.length}개`;
-    }
 
-    // 읽는 중인 책 목록 (최대 4권)
     const readingBooks = books
       .filter((b) => b.status === "reading")
       .slice(0, 4);
@@ -274,7 +267,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // 최근 독서 기록 (최대 4개)
     if (recentRecordsListEl) {
       recentRecordsListEl.innerHTML = "";
       const displayRecords = (
@@ -304,7 +296,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // 통계/서재 갱신 시 이번 달 목표 달성률도 함께 갱신
     renderMonthlyGoal(books);
   }
 
@@ -322,17 +313,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (editToggleBtn) {
     editToggleBtn.addEventListener("click", () => {
-      if (editForm.classList.contains("is-hidden")) {
-        openEditForm();
-      } else {
-        closeEditForm();
-      }
+      if (editForm.classList.contains("is-hidden")) openEditForm();
+      else closeEditForm();
     });
   }
 
-  if (cancelBtn) {
-    cancelBtn.addEventListener("click", closeEditForm);
-  }
+  if (cancelBtn) cancelBtn.addEventListener("click", closeEditForm);
 
   if (editForm) {
     editForm.addEventListener("submit", (e) => {
@@ -376,6 +362,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function refreshAll() {
+    renderProfileInfo();
+    renderStatsAndSummaries();
+  }
+
   window.addEventListener("storage", (e) => {
     if (
       e.key === "myLibrary" ||
@@ -383,16 +374,13 @@ document.addEventListener("DOMContentLoaded", () => {
       e.key === "結Profile" ||
       e.key?.startsWith("結MonthlyGoal_")
     ) {
-      renderProfileInfo();
-      renderStatsAndSummaries();
+      refreshAll();
     }
   });
 
-  window.addEventListener("focus", () => {
-    renderProfileInfo();
-    renderStatsAndSummaries();
-  });
+  window.addEventListener("focus", refreshAll);
+  window.addEventListener("pageshow", refreshAll);
+  window.addEventListener("結DataUpdated", refreshAll);
 
-  renderProfileInfo();
-  renderStatsAndSummaries();
+  refreshAll();
 });

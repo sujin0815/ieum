@@ -13,7 +13,7 @@
         <a href="home.html"><h1>結</h1></a>
       </div>
       <div class="profile-area">
-        <div class="profile-icon" id="headerProfileIcon"></div>
+        <div class="profile-icon"></div>
       </div>
     </header>
 
@@ -27,186 +27,149 @@
     </nav>
 
     <!-- 메인 프로필 영역 -->
-    <main class="profile-main">
-      <section class="profile-container">
-        <div class="profile-page-header">
-          <h2 class="profile-page-title">Profile</h2>
-          <button
-            type="button"
-            class="profile-edit-btn"
-            id="profileEditToggleBtn"
-          >
-            프로필 수정
-          </button>
-        </div>
-
-        <!-- 사용자 기본 정보 카드 -->
-        <div class="profile-user-card" id="profileViewCard">
-          <div class="profile-avatar-circle" id="profileAvatarCircle">S</div>
-          <div class="profile-user-info">
-            <div class="profile-name-row">
-              <strong class="profile-user-name" id="profileDisplayName"
-                >sujin</strong
-              >
-              <span class="profile-user-email" id="profileDisplayEmail"
-                >a@naver.com</span
-              >
-            </div>
-            <p class="profile-user-bio" id="profileDisplayBio">
-              천천히 깊게 읽고, 문장과 여운을 기록하는 중입니다.
-            </p>
-          </div>
-        </div>
-
-        <!-- 프로필 수정 폼 (수정 버튼 클릭 시 표시) -->
-        <form class="profile-edit-form is-hidden" id="profileEditForm">
-          <div class="profile-form-row">
-            <label for="profileNameInput" class="profile-form-label"
-              >닉네임</label
-            >
-            <input
-              type="text"
-              id="profileNameInput"
-              class="profile-form-input"
-              maxlength="20"
-              required
-            />
-          </div>
-          <div class="profile-form-row">
-            <label for="profileBioInput" class="profile-form-label"
-              >한줄 소개</label
-            >
-            <input
-              type="text"
-              id="profileBioInput"
-              class="profile-form-input"
-              maxlength="80"
-              placeholder="나만의 독서 소개를 적어보세요."
-            />
-          </div>
-          <div class="profile-form-actions">
-            <button
-              type="button"
-              class="profile-btn-cancel"
-              id="profileCancelBtn"
-            >
-              취소
-            </button>
-            <button type="submit" class="profile-btn-save">저장</button>
-          </div>
-        </form>
-
-        <!-- 독서 통계 카드 영역 -->
-        <section class="profile-stats-section" aria-label="독서 통계">
-          <h3 class="profile-section-heading">독서 통계</h3>
-          <div class="profile-stats-grid">
-            <div class="profile-stat-card">
-              <span class="profile-stat-label">올해 읽은 책</span>
-              <strong class="profile-stat-value" id="statReadThisYear"
-                >0권</strong
-              >
-            </div>
-            <div class="profile-stat-card">
-              <span class="profile-stat-label">총 독서 시간</span>
-              <strong class="profile-stat-value" id="statTotalHours"
-                >0시간</strong
-              >
-            </div>
-            <div class="profile-stat-card">
-              <span class="profile-stat-label">작성한 기록</span>
-              <strong class="profile-stat-value" id="statRecordCount"
-                >0개</strong
-              >
-            </div>
-          </div>
-        </section>
-
-        <!-- 이번 달 독서 목표 카드 -->
-        <section class="profile-goal-section" aria-label="이번 달 독서 목표">
-          <div class="profile-goal-header">
-            <div>
-              <h3 class="profile-section-heading">이번 달 독서 목표</h3>
-              <p class="profile-goal-month" id="monthlyGoalMonthLabel">
-                2026년 12월 목표
-              </p>
-            </div>
+    <main class="main-container profile-layout">
+      <!-- 상단 프로필 카드 -->
+      <section class="profile-header-card">
+        <div class="profile-avatar-circle" id="profileAvatarCircle">S</div>
+        <div class="profile-info-box">
+          <div class="profile-name-row">
+            <h2 class="profile-display-name" id="profileDisplayName">sujin</h2>
             <button
               type="button"
               class="profile-edit-btn"
-              id="monthlyGoalEditBtn"
+              id="profileEditToggleBtn"
             >
-              목표 설정
+              프로필 수정
             </button>
           </div>
+          <p class="profile-display-email" id="profileDisplayEmail">
+            a@naver.com
+          </p>
+          <p class="profile-display-bio" id="profileDisplayBio">
+            천천히 깊게 읽고, 문장과 여운을 기록하는 중입니다.
+          </p>
+        </div>
+      </section>
 
-          <!-- 목표 달성률 표시 영역 -->
-          <div class="profile-goal-summary">
-            <div class="profile-goal-numbers">
-              <strong class="profile-goal-rate" id="monthlyGoalRate">0%</strong>
-              <span class="profile-goal-count" id="monthlyGoalCountText"
-                >0 / 0권 완독</span
-              >
-            </div>
-            <div class="profile-goal-progress-track" aria-hidden="true">
-              <div
-                class="profile-goal-progress-bar"
-                id="monthlyGoalProgressBar"
-              ></div>
-            </div>
-            <p class="profile-goal-notice" id="monthlyGoalNotice"></p>
+      <!-- 프로필 수정 폼 -->
+      <form class="profile-edit-form is-hidden" id="profileEditForm">
+        <div class="profile-form-row">
+          <label for="profileNameInput" class="profile-form-label"
+            >닉네임</label
+          >
+          <input
+            type="text"
+            id="profileNameInput"
+            class="profile-form-input"
+            required
+          />
+        </div>
+        <div class="profile-form-row">
+          <label for="profileBioInput" class="profile-form-label"
+            >한줄 소개</label
+          >
+          <input type="text" id="profileBioInput" class="profile-form-input" />
+        </div>
+        <div class="profile-form-actions">
+          <button
+            type="button"
+            class="profile-btn-cancel"
+            id="profileCancelBtn"
+          >
+            취소
+          </button>
+          <button type="submit" class="profile-btn-save">저장</button>
+        </div>
+      </form>
+
+      <!-- 이번 달 독서 목표 카드 (매월 1일 자동 초기화) -->
+      <section class="profile-goal-section" aria-label="이번 달 독서 목표">
+        <div class="profile-goal-header">
+          <div>
+            <h3 class="profile-section-heading">이번 달 독서 목표</h3>
+            <p class="profile-goal-month" id="monthlyGoalMonthLabel">
+              2026년 12월 목표
+            </p>
           </div>
+          <button
+            type="button"
+            class="profile-edit-btn"
+            id="monthlyGoalEditBtn"
+          >
+            목표 설정
+          </button>
+        </div>
 
-          <!-- 목표 권수 설정 폼 -->
-          <form class="profile-goal-form is-hidden" id="monthlyGoalForm">
-            <label for="monthlyGoalInput" class="profile-form-label">
-              한 달 목표 권수
-            </label>
-            <div class="profile-goal-input-group">
-              <input
-                type="number"
-                id="monthlyGoalInput"
-                class="profile-form-input profile-goal-number-input"
-                min="1"
-                max="100"
-                step="1"
-                placeholder="예: 3"
-                required
-              />
-              <span class="profile-goal-unit">권</span>
-              <button type="submit" class="profile-btn-save">저장</button>
-              <button
-                type="button"
-                class="profile-btn-cancel"
-                id="monthlyGoalCancelBtn"
-              >
-                취소
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 서재 현황 & 최근 기록 요약 -->
-        <section class="profile-summary-grid">
-          <div class="profile-summary-card">
-            <div class="profile-summary-header">
-              <h3 class="profile-section-heading">읽는 중인 책</h3>
-              <a href="MyLibrary.html" class="profile-link-more"
-                >내 서재 보기 →</a
-              >
-            </div>
-            <ul class="profile-summary-list" id="profileReadingList"></ul>
+        <div class="profile-goal-summary">
+          <div class="profile-goal-numbers">
+            <strong class="profile-goal-rate" id="monthlyGoalRate">0%</strong>
+            <span class="profile-goal-count" id="monthlyGoalCountText"
+              >0 / 0권 완독</span
+            >
           </div>
-
-          <div class="profile-summary-card">
-            <div class="profile-summary-header">
-              <h3 class="profile-section-heading">최근 독서 기록</h3>
-              <a href="records.html" class="profile-link-more"
-                >기록 전체 보기 →</a
-              >
-            </div>
-            <ul class="profile-summary-list" id="profileRecentRecordsList"></ul>
+          <div class="profile-goal-progress-track" aria-hidden="true">
+            <div
+              class="profile-goal-progress-bar"
+              id="monthlyGoalProgressBar"
+            ></div>
           </div>
-        </section>
+          <p class="profile-goal-notice" id="monthlyGoalNotice"></p>
+        </div>
+
+        <form class="profile-goal-form is-hidden" id="monthlyGoalForm">
+          <label for="monthlyGoalInput" class="profile-form-label"
+            >한 달 목표 권수</label
+          >
+          <div class="profile-goal-input-group">
+            <input
+              type="number"
+              id="monthlyGoalInput"
+              class="profile-form-input profile-goal-number-input"
+              min="1"
+              max="100"
+              step="1"
+              placeholder="예: 3"
+              required
+            />
+            <span class="profile-goal-unit">권</span>
+            <button type="submit" class="profile-btn-save">저장</button>
+            <button
+              type="button"
+              class="profile-btn-cancel"
+              id="monthlyGoalCancelBtn"
+            >
+              취소
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 독서 통계 카드 -->
+      <section class="profile-stats-grid" aria-label="독서 통계">
+        <div class="profile-stat-card">
+          <span class="profile-stat-label">올해 읽은 책</span>
+          <strong class="profile-stat-value" id="statReadThisYear">0권</strong>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-label">총 독서 시간</span>
+          <strong class="profile-stat-value" id="statTotalHours">0시간</strong>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-label">작성한 기록</span>
+          <strong class="profile-stat-value" id="statRecordCount">0개</strong>
+        </div>
+      </section>
+
+      <!-- 읽는 중 & 최근 기록 요약 -->
+      <section class="profile-summaries-grid">
+        <div class="profile-summary-card">
+          <h3 class="profile-section-heading">현재 읽는 중인 책</h3>
+          <ul class="profile-summary-list" id="profileReadingList"></ul>
+        </div>
+        <div class="profile-summary-card">
+          <h3 class="profile-section-heading">최근 독서 기록</h3>
+          <ul class="profile-summary-list" id="profileRecentRecordsList"></ul>
+        </div>
       </section>
     </main>
 
@@ -216,6 +179,7 @@
     </footer>
 
     <script src="session.js"></script>
+    <script src="bookCompletion.js"></script>
     <script src="profile.js"></script>
   </body>
 </html>

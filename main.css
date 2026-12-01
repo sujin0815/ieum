@@ -25,7 +25,9 @@ a {
   color: inherit;
 }
 
-/* 1. 헤더 영역 */
+/* ==========================================
+   1. 헤더 & 내비게이션
+   ========================================== */
 .header-container {
   background-color: #b6c5ae;
   display: flex;
@@ -48,7 +50,6 @@ a {
   border-radius: 50%;
 }
 
-/* 2. 내비게이션 바 */
 .nav-container {
   background-color: #b6c5ae;
   padding: 10px 0;
@@ -70,7 +71,9 @@ a {
   font-weight: 700;
 }
 
-/* 3. 메인 콘텐츠 영역 */
+/* ==========================================
+   2. 메인 레이아웃 & 공통 버튼/검색바
+   ========================================== */
 .main-container {
   max-width: 1000px;
   margin: 30px auto;
@@ -80,17 +83,12 @@ a {
   gap: 30px;
 }
 
-/* 섹션 공통 스타일 */
 .section-block h2 {
   font-size: 18px;
   font-weight: 600;
   margin-bottom: 12px;
   color: #2f3e46;
 }
-
-/* ==========================================
-   [추가/수정] 공통 버튼 및 검색바 스타일
-   ========================================== */
 
 /* 검색바 통합 스타일 (Explore, My Library, Records 공용) */
 .search-input-wrapper {
@@ -119,7 +117,6 @@ a {
   font-family: inherit;
 }
 
-/* 검색 버튼 아이콘 */
 .search-btn {
   background: transparent;
   border: none;
@@ -159,29 +156,9 @@ a {
   transform: translateY(-1px);
 }
 
-/* ========================================== */
-
-/* 베스트 셀러 카드 목록 */
-.book-list-wrapper {
-  display: flex;
-  gap: 15px;
-  justify-content: space-between;
-}
-
-.book-card {
-  flex: 1;
-  height: 140px;
-  background-color: #f5f5f5;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #888888;
-  font-size: 14px;
-}
-
-/* 하단 그리드 (통계 및 읽는 중) */
+/* ==========================================
+   3. 홈 하단 그리드 & 푸터
+   ========================================== */
 .bottom-grid-wrapper {
   display: flex;
   gap: 20px;
@@ -225,7 +202,6 @@ a {
   font-size: 14px;
 }
 
-/* 4. 푸터 영역 */
 .footer-container {
   text-align: center;
   padding: 20px;
@@ -237,7 +213,7 @@ a {
 }
 
 /* ==========================================
-   검색 결과 영역 & 책 카드 스타일 (Explore)
+   4. 검색 결과 영역 & 책 카드 스타일 (Explore)
    ========================================== */
 .results-wrapper {
   display: flex;
@@ -246,15 +222,11 @@ a {
   margin-top: 20px;
 }
 
-/* 검색 결과 개별 카드 */
-/* 검색 결과 개별 카드 */
 .book-card {
   display: flex;
   align-items: flex-start;
-  /* 👇 이 두 줄을 추가/수정해주세요! */
   justify-content: flex-start;
   width: 100%;
-
   gap: 20px;
   background-color: #ffffff;
   border: 1px solid #d8e2dc;
@@ -262,6 +234,7 @@ a {
   padding: 16px 20px;
   text-align: left;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -272,7 +245,6 @@ a {
   box-shadow: 0 4px 10px rgba(47, 62, 70, 0.08);
 }
 
-/* 책 표지 이미지 */
 .book-cover-img {
   width: 65px;
   height: 90px;
@@ -283,7 +255,6 @@ a {
   border: 1px solid #e0e0e0;
 }
 
-/* 책 정보 텍스트 영역 */
 .book-info {
   display: flex;
   flex-direction: column;
@@ -315,7 +286,6 @@ a {
   text-align: left;
 }
 
-/* 로딩 및 결과 없음 안내 문구 */
 .placeholder-text {
   text-align: center;
   color: #888888;
@@ -324,7 +294,7 @@ a {
 }
 
 /* ==========================================
-   베스트셀러 카드 & 마우스 호버 추가 버튼
+   5. 베스트셀러 카드 & 마우스 호버 추가 버튼
    ========================================== */
 .book-list-wrapper {
   display: flex;
@@ -345,6 +315,7 @@ a {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
+  cursor: pointer;
 }
 
 .bestseller-img {
@@ -377,7 +348,6 @@ a {
   margin-top: 2px;
 }
 
-/* 마우스 올렸을 때 나타나는 오버레이 레이어 */
 .bestseller-hover-overlay {
   position: absolute;
   top: 0;
@@ -416,7 +386,7 @@ a {
 }
 
 /* ==========================================
-   내 서재 추가 선택 모달 팝업
+   6. 내 서재 추가 선택 모달 팝업
    ========================================== */
 .modal-overlay {
   position: fixed;
@@ -494,7 +464,7 @@ a {
 }
 
 /* ==========================================
-   로그인 / 회원가입 페이지 스타일
+   7. 로그인 / 회원가입 페이지 스타일
    ========================================== */
 .auth-main {
   max-width: 420px;
@@ -619,7 +589,7 @@ a {
 }
 
 /* ==========================================
-   My Library 레이아웃, 선반, 호버 3D 책 스타일
+   8. My Library 레이아웃, 선반, 호버 3D 책 스타일
    ========================================== */
 .library-layout {
   display: flex;
@@ -628,7 +598,6 @@ a {
   gap: 24px;
 }
 
-/* 왼쪽 사이드바 */
 .library-sidebar {
   flex: 0 0 220px;
   background-color: #ffffff;
@@ -677,7 +646,6 @@ a {
   display: none;
 }
 
-/* 오른쪽 서재 콘텐츠 영역 */
 .library-content {
   flex: 1;
   min-width: 0;
@@ -808,7 +776,6 @@ a {
   padding: 12px 8px 2px;
 }
 
-/* 선반 받침대 (책이 없어도 항상 표시) */
 .shelf-plank {
   height: 14px;
   margin-top: 6px;
@@ -818,7 +785,6 @@ a {
   box-shadow: 0 3px 6px rgba(47, 62, 70, 0.12);
 }
 
-/* 북 아이템 (기본은 깔끔한 표지 형태) */
 .shelf-book-item {
   display: flex;
   flex-direction: column;
@@ -878,7 +844,6 @@ a {
   content: none;
 }
 
-/* sideCover가 없는 책: 깔끔한 호버 강조 */
 .shelf-book-item:not(.has-valid-spine):hover .book-3d-object {
   transform: translateY(-4px) scale(1.02);
 }
@@ -887,7 +852,6 @@ a {
   box-shadow: 0 10px 18px rgba(47, 62, 70, 0.16);
 }
 
-/* 유효한 sideCover가 있는 책: 호버 시 사다리꼴 3D 캔버스 표시 */
 .shelf-book-item.has-valid-spine:hover .book-3d-object {
   transform: translateY(-3px);
 }
@@ -909,7 +873,6 @@ a {
   width: var(--spine-width, 28px);
   overflow: hidden;
   border-radius: 3px 0 0 3px;
-  /* 책등 바깥쪽(왼쪽)만 살짝 오므려 가운데 모서리 길이 확보 */
   clip-path: polygon(0% 2%, 100% 0%, 100% 100%, 0% 98%);
   z-index: 2;
 }
@@ -970,7 +933,6 @@ a {
   border-radius: 12px;
 }
 
-/* 빈 선반 안내 문구 */
 .empty-shelf-hint {
   grid-column: 1 / -1;
   width: 100%;
@@ -980,29 +942,9 @@ a {
   padding: 28px 0;
 }
 
-@media (max-width: 768px) {
-  .library-layout {
-    flex-direction: column;
-  }
-
-  .library-sidebar {
-    width: 100%;
-    flex: none;
-  }
-
-  .shelf-slots {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* ==========================================
-   검색/도서 선택 팝업 & 상세정보 모달
+   9. 검색/도서 선택 팝업 & 상세정보 모달
    ========================================== */
-.book-card,
-.bestseller-card {
-  cursor: pointer;
-}
-
 .book-action-modal {
   max-width: 380px;
 }
@@ -1130,7 +1072,7 @@ a {
 }
 
 /* ==========================================
-   Records (독서 기록) 전용 스타일
+   10. Records (독서 기록) 전용 스타일
    ========================================== */
 .records-main {
   max-width: 1080px;
@@ -1169,7 +1111,6 @@ a {
   transform: translateY(-1px);
 }
 
-/* 검색창 */
 .records-search-box {
   display: flex;
   align-items: center;
@@ -1204,7 +1145,6 @@ a {
   padding: 4px;
 }
 
-/* 유형 필터 버튼 그룹 */
 .records-filter-group {
   display: flex;
   flex-wrap: wrap;
@@ -1231,7 +1171,6 @@ a {
   font-weight: 700;
 }
 
-/* 기록 카드 목록 */
 .records-list {
   display: flex;
   flex-direction: column;
@@ -1243,8 +1182,15 @@ a {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 4px;
+  padding: 12px 10px;
   border-bottom: 1px solid #eef2ee;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.record-item-card:hover {
+  background-color: #f4f7f4;
 }
 
 .record-item-badge {
@@ -1280,7 +1226,7 @@ a {
   color: #7c8780;
 }
 
-/* 모달 */
+/* Records 모달 */
 .records-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1382,19 +1328,7 @@ a {
   color: #2f3e46;
 }
 
-/* 기록 카드 클릭 피드백 */
-.record-item-card {
-  cursor: pointer;
-  border-radius: 8px;
-  padding: 12px 10px;
-  transition: background-color 0.15s ease;
-}
-
-.record-item-card:hover {
-  background-color: #f4f7f4;
-}
-
-/* 상세 보기 모달 */
+/* Records 상세 보기 모달 */
 .records-detail-card {
   max-width: 500px;
 }
@@ -1480,7 +1414,7 @@ a {
 }
 
 /* ==========================================
-   자유 항목 에디터 & 상세 보기 항목 스타일
+   11. 자유 항목 에디터 & 상세 보기 항목 스타일
    ========================================== */
 .records-form-card {
   max-width: 520px;
@@ -1582,7 +1516,6 @@ a {
   min-height: 58px;
 }
 
-/* 상세 보기 모달 내 항목 목록 */
 .records-detail-sections {
   display: flex;
   flex-direction: column;
@@ -1631,7 +1564,7 @@ a {
 }
 
 /* ==========================================
-   My Library 도서 상태 변경 & 읽기 시작일 모달
+   12. My Library 도서 상태 변경 & 읽기 시작일 모달
    ========================================== */
 .library-modal-backdrop {
   position: fixed;
@@ -1823,7 +1756,7 @@ a {
 }
 
 /* ==========================================
-   Profile (프로필 & 독서 통계) 전용 스타일
+   13. Profile (프로필 & 독서 통계) 전용 스타일
    ========================================== */
 .profile-main {
   max-width: 1080px;
@@ -1866,7 +1799,6 @@ a {
   background-color: #e7efe9;
 }
 
-/* 사용자 기본 정보 카드 */
 .profile-user-card {
   display: flex;
   align-items: center;
@@ -1923,7 +1855,6 @@ a {
   line-height: 1.5;
 }
 
-/* 프로필 수정 폼 */
 .profile-edit-form {
   background-color: #fbfcf9;
   border: 1.5px solid #b4c2ac;
@@ -1989,7 +1920,6 @@ a {
   color: #1f2924;
 }
 
-/* 독서 통계 카드 */
 .profile-stats-section {
   display: flex;
   flex-direction: column;
@@ -2031,7 +1961,6 @@ a {
   color: #2f3e46;
 }
 
-/* 하단 요약 카드 2열 */
 .profile-summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2103,13 +2032,6 @@ a {
   font-size: 13px;
   color: #849088;
   padding: 10px 0;
-}
-
-@media (max-width: 768px) {
-  .profile-stats-grid,
-  .profile-summary-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .profile-goal-section {
@@ -2198,4 +2120,27 @@ a {
 .profile-goal-unit {
   font-size: 0.9rem;
   color: #2f3e46;
+}
+
+/* ==========================================
+   14. 공통 태블릿/모바일 반응형 (<= 768px)
+   ========================================== */
+@media (max-width: 768px) {
+  .library-layout {
+    flex-direction: column;
+  }
+
+  .library-sidebar {
+    width: 100%;
+    flex: none;
+  }
+
+  .shelf-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-stats-grid,
+  .profile-summary-grid {
+    grid-template-columns: 1fr;
+  }
 }
